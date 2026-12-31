@@ -156,7 +156,7 @@ describe('首頁景深（HOME_DEPTH、MID_BY_BEAT）', () => {
     expect(HOME_FG_LEFT_BEATS.length).toBeGreaterThanOrEqual(4);
   });
 
-  it('格鬥兩段的中景是木人樁（石鎖看起來像「禁止」的符號，已拿掉）；沒有任何場景或中景用到 stonelock', () => {
+  it('格鬥段的中景是木人樁（石鎖看起來像「禁止」的符號，已拿掉）；沒有任何場景或中景用到 stonelock', () => {
     expect(MID_BY_BEAT['combat-a']).toBe('dummy');
     expect(HOME_DEPTH.mids.dummy.asset).toBe('mid-dummy');
     expect(Object.keys(HOME_DEPTH.mids).sort()).toEqual(['banner', 'drum', 'dummy', 'gate', 'rack']);
