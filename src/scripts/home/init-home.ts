@@ -38,6 +38,9 @@ const SPEED_TAU = 0.15;
 /** 一格最多算多少秒（分頁切走再回來時不要讓速度暴衝）。 */
 const MAX_TICK_DT = 0.1;
 
+/** 切換鈕外圈那條線比內層多出去的 px（home.css 的 `.audience-switch__inner::before`：inset -5px ＋ 1px 線）。 */
+const SWITCH_OUTLINE_PX = 6;
+
 type IntroUi = 'playing' | 'done' | 'skipped';
 
 function sessionStorageOrNull(): Storage | null {
@@ -160,6 +163,15 @@ export async function initHome(): Promise<void> {
         if (!section || top === undefined) return undefined;
         const box = section.getBoundingClientRect();
         return (window.innerHeight - box.height) / 2 + (top - box.top) - canvas.getBoundingClientRect().top;
+      },
+      // 課程段的上緣黏著切換鈕（sticky）：量它黏住時的下緣（CSS 的 top ＋ 內層高 ＋ 外圈的線），不看目前捲到哪裡。
+      topInset: (pose) => {
+        const beat = BEATS.find((id) => poseFor(id, currentAudience()) === pose);
+        const bar = beat ? main.querySelector(`[data-beat="${beat}"]`)?.closest('.courses-run')?.querySelector<HTMLElement>('.audience-switch') : null;
+        const inner = bar?.querySelector<HTMLElement>('.audience-switch__inner');
+        if (!bar || !inner) return undefined;
+        const bottom = Number.parseFloat(getComputedStyle(bar).top) + inner.offsetHeight + SWITCH_OUTLINE_PX;
+        return Number.isFinite(bottom) ? bottom - canvas.getBoundingClientRect().top : undefined;
       },
   });
   if (!ok) return; // 掛不上：host 已退回靜態圖

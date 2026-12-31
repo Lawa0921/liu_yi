@@ -69,8 +69,8 @@ describe('首頁文案的結構', () => {
     expect(COPY.moves.kao).toBeUndefined();
   });
 
-  it('小孩的四式也有文案（備用，課程內文缺首句時用）', () => {
-    for (const key of ['kid-wushu', 'kid-defense-a', 'kid-defense-b', 'kid-weapon', 'kid-miaodao', 'kid-spear']) {
+  it('小孩的每一式也有文案（備用，課程內文缺首句時用）', () => {
+    for (const key of ['toddlers', 'kid-wushu', 'kid-defense-a', 'kid-defense-b', 'kid-weapon', 'kid-miaodao', 'kid-spear']) {
       expect(COPY.moves[key]?.lines[0], key).toBeTruthy();
     }
   });
@@ -91,9 +91,9 @@ describe('首頁文案的結構', () => {
     expect(COPY.others.all).toBe('所有課程');
   });
 
-  it('序號是各對象自己一路數下來：大人五段（一到五，格鬥只有護架），小孩六段（一到六），中間不跳號', () => {
+  it('序號是各對象自己一路數下來：大人五段（一到五，格鬥只有護架），小孩七段（一到七，幼兒武術在最前面），中間不跳號', () => {
     expect(BEAT_NO.adult).toEqual({ fist: '一', 'combat-a': '二', 'weapon-a': '三', 'weapon-b': '四', 'weapon-c': '五' });
-    expect(BEAT_NO.kid).toEqual({ fist: '一', 'combat-a': '二', 'combat-b': '三', 'weapon-a': '四', 'weapon-b': '五', 'weapon-c': '六' });
+    expect(BEAT_NO.kid).toEqual({ toddler: '一', fist: '二', 'combat-a': '三', 'combat-b': '四', 'weapon-a': '五', 'weapon-b': '六', 'weapon-c': '七' });
     // 序號的鍵恰是該對象首頁實際出現的課程 beat
     for (const audience of ['adult', 'kid'] as const) {
       expect(Object.keys(BEAT_NO[audience]), audience).toEqual(BEATS_FOR[audience].filter((beat) => beat in BEAT_NO.kid));
@@ -103,6 +103,7 @@ describe('首頁文案的結構', () => {
   it('招式序號與該對象的 beat 序號一致', () => {
     expect(COPY.moves.dingzhou!.no).toBe(BEAT_NO.adult.fist);
     expect(COPY.moves.guard!.no).toBe(BEAT_NO.adult['combat-a']);
+    expect(COPY.moves.toddlers!.no).toBe(BEAT_NO.kid.toddler);
     expect(COPY.moves['kid-wushu']!.no).toBe(BEAT_NO.kid.fist);
     expect(COPY.moves['kid-defense-a']!.no).toBe(BEAT_NO.kid['combat-a']);
     expect(COPY.moves['kid-defense-b']!.no).toBe(BEAT_NO.kid['combat-b']);

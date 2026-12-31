@@ -15,8 +15,8 @@ import {
 const AUDIENCES: Audience[] = ['adult', 'kid'];
 
 /**
- * 二十一個姿勢（依型別宣告順序）：計畫的十六個，加上 Task 25 的 scroll（竹簡）與 crest（光點館徽）、Task 27 的小孩持刀與持槍，
- * 以及散手改版的 guard（護架）。chengchui／kao 仍是合法姿勢（其他課程的四小人形、引擎測試還在用），只是不再屬於首頁的 beat。
+ * 二十二個姿勢（依型別宣告順序）：計畫的十六個，加上 Task 25 的 scroll（竹簡）與 crest（光點館徽）、Task 27 的小孩持刀與持槍，
+ * 散手改版的 guard（護架），以及幼兒武術的 toddlers（三個小小孩一起練）。chengchui／kao 仍是合法姿勢（其他課程的四小人形、引擎測試還在用），只是不再屬於首頁的 beat。
  * 散手的 jab（直拳）業主 2026-11-20 要求刪掉，已不是合法姿勢。
  */
 const ALL_POSES: PoseId[] = [
@@ -41,12 +41,14 @@ const ALL_POSES: PoseId[] = [
   'kid-weapon',
   'kid-miaodao',
   'kid-spear',
+  'toddlers',
 ];
 
 describe('BEATS', () => {
-  it('恰有 11 個，依序為開場、拳、格鬥×2、兵器×3、其他、師資、課表、預約', () => {
+  it('恰有 12 個，依序為開場、幼兒、拳、格鬥×2、兵器×3、其他、師資、課表、預約', () => {
     expect(BEATS).toEqual([
       'opening',
+      'toddler',
       'fist',
       'combat-a',
       'combat-b',
@@ -58,8 +60,8 @@ describe('BEATS', () => {
       'pricing',
       'booking',
     ]);
-    expect(BEATS).toHaveLength(11);
-    expect(new Set(BEATS).size).toBe(11);
+    expect(BEATS).toHaveLength(12);
+    expect(new Set(BEATS).size).toBe(12);
   });
 });
 
@@ -71,6 +73,8 @@ describe('POSE_BY_BEAT', () => {
   it('大人：依計畫的對應表', () => {
     expect(POSE_BY_BEAT.adult).toEqual({
       opening: 'land',
+      // 大人沒有幼兒這一段（只屬於小孩）；保險值是下一段的頂肘
+      toddler: 'dingzhou',
       fist: 'dingzhou',
       'combat-a': 'guard',
       // 大人沒有這一段（BEATS_FOR.adult 不含 combat-b，頁面上整段不顯示）；萬一被捲到也停在護架，不換姿勢、不炸開
@@ -96,14 +100,16 @@ describe('POSE_BY_BEAT', () => {
     expect(poseFor('combat-b', 'kid')).toBe('kid-defense-b');
   });
 
-  it('小孩：拳、格鬥與兵器三段都換成小孩姿勢（持劍、持刀、持槍），其餘同大人', () => {
+  it('小孩：幼兒、拳、格鬥與兵器都是小孩姿勢，其餘同大人；幼兒段的姿勢是它獨有的（引擎用姿勢反查段落）', () => {
+    expect(POSE_BY_BEAT.kid.toddler).toBe('toddlers');
+    expect(Object.values(POSE_BY_BEAT.kid).filter((pose) => pose === 'toddlers')).toHaveLength(1);
     expect(POSE_BY_BEAT.kid.fist).toBe('kid-wushu');
     expect(POSE_BY_BEAT.kid['combat-a']).toBe('kid-defense-a');
     expect(POSE_BY_BEAT.kid['combat-b']).toBe('kid-defense-b');
     expect(POSE_BY_BEAT.kid['weapon-a']).toBe('kid-weapon');
     expect(POSE_BY_BEAT.kid['weapon-b']).toBe('kid-miaodao');
     expect(POSE_BY_BEAT.kid['weapon-c']).toBe('kid-spear');
-    const swapped: BeatId[] = ['fist', 'combat-a', 'combat-b', 'weapon-a', 'weapon-b', 'weapon-c'];
+    const swapped: BeatId[] = ['toddler', 'fist', 'combat-a', 'combat-b', 'weapon-a', 'weapon-b', 'weapon-c'];
     for (const beat of BEATS) {
       if (swapped.includes(beat)) continue;
       expect(POSE_BY_BEAT.kid[beat], beat).toBe(POSE_BY_BEAT.adult[beat]);
@@ -155,24 +161,26 @@ describe('poseFor', () => {
 });
 
 describe('各對象實際出現的 beat（BEATS_FOR、beatShownFor）', () => {
-  it('業主 2026-11-20：大人「散手技擊」只留護架，沒有 combat-b；小孩的防身格鬥仍是兩段', () => {
-    expect(BEATS_FOR.adult).toEqual(BEATS.filter((beat) => beat !== 'combat-b'));
+  it('大人沒有 combat-b（業主 2026-11-20 只留護架）也沒有幼兒段（業主 2026-12）；小孩每一段都有', () => {
+    expect(BEATS_FOR.adult).toEqual(BEATS.filter((beat) => beat !== 'combat-b' && beat !== 'toddler'));
     expect(BEATS_FOR.kid).toEqual(BEATS);
+    expect(beatShownFor('toddler', 'adult')).toBe(false);
+    expect(beatShownFor('toddler', 'kid')).toBe(true);
     expect(beatShownFor('combat-b', 'adult')).toBe(false);
     expect(beatShownFor('combat-b', 'kid')).toBe(true);
   });
 
   it('其餘 beat 兩個對象都有', () => {
     for (const beat of BEATS) {
-      if (beat === 'combat-b') continue;
+      if (beat === 'combat-b' || beat === 'toddler') continue;
       for (const audience of AUDIENCES) expect(beatShownFor(beat, audience), `${audience}/${beat}`).toBe(true);
     }
   });
 });
 
 describe('BURSTS', () => {
-  it('涵蓋全部 21 個 PoseId，且沒有多餘的鍵', () => {
-    expect(ALL_POSES).toHaveLength(21);
+  it('涵蓋全部 22 個 PoseId，且沒有多餘的鍵', () => {
+    expect(ALL_POSES).toHaveLength(22);
     expect(Object.keys(BURSTS).sort()).toEqual([...ALL_POSES].sort());
   });
 
@@ -204,8 +212,8 @@ describe('BURSTS', () => {
     expect(Object.keys(BURSTS)).not.toContain('jab');
   });
 
-  it('新姿勢：others／salute 用 mode 2 且力道 1.4–1.8；flow 輕緩；seal 向內收（mode 3）', () => {
-    for (const pose of ['others', 'salute'] as const) {
+  it('新姿勢：others／toddlers／salute 用 mode 2 且力道 1.4–1.8；flow 輕緩；seal 向內收（mode 3）', () => {
+    for (const pose of ['others', 'toddlers', 'salute'] as const) {
       expect(BURSTS[pose].mode, pose).toBe(2);
       expect(BURSTS[pose].power, pose).toBeGreaterThanOrEqual(1.4);
       expect(BURSTS[pose].power, pose).toBeLessThanOrEqual(1.8);

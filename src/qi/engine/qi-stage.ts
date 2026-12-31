@@ -83,6 +83,11 @@ export interface QiStageOptions {
    * 沒有文字（harness、橫向、沒有那一段）回 `undefined`＝腳底落在其他姿勢的腳底線上。換姿勢、`resize`、`relayout()` 時都會再問一次。
    */
   textTop?: (pose: PoseId) => number | undefined;
+  /**
+   * 直向版面裡，這個姿勢那一段的畫布上緣被固定的介面擋住到哪裡（從畫布上緣起算的 CSS 像素；幼兒段的「大人｜小孩」切換鈕）。
+   * 合成形體整組排在它之下。沒有東西擋著回 `undefined`。與 `textTop` 同時重新問。
+   */
+  topInset?: (pose: PoseId) => number | undefined;
 }
 
 export interface QiStage {
@@ -279,12 +284,13 @@ function createApi(o: QiStageOptions, renderer: WebGLRenderer, stage: Stage, poi
     return `${portrait ? 'portrait' : 'wide'}|${w.right?.toFixed(4) ?? '-'}|${w.left?.toFixed(4) ?? '-'}`;
   };
   /**
-   * 合成形體（others）的排列條件：橫向固定一種；直向依畫布大小與文字上緣（`textTop`）。
+   * 合成形體（others、toddlers）的排列條件：橫向固定一種；直向依畫布大小、文字上緣（`textTop`）與上緣的遮擋（`topInset`）。
    * 呼叫端量不到文字時是 undefined（`othersFit` 當作沒有）。
    */
   const isCompose = (id: PoseId): boolean => SHAPES[id]?.kind === 'compose';
   const composeTextTop = (id: PoseId): number | undefined => (portrait ? o.textTop?.(id) : undefined);
-  const composeKey = (id: PoseId): string => (isCompose(id) ? (portrait ? `portrait|${cssWidth.toFixed(1)}x${cssHeight.toFixed(1)}|${composeTextTop(id)?.toFixed(1) ?? '-'}` : 'landscape') : '');
+  const composeTopInset = (id: PoseId): number | undefined => (portrait ? o.topInset?.(id) : undefined);
+  const composeKey = (id: PoseId): string => (isCompose(id) ? (portrait ? `portrait|${cssWidth.toFixed(1)}x${cssHeight.toFixed(1)}|${composeTextTop(id)?.toFixed(1) ?? '-'}|${composeTopInset(id)?.toFixed(1) ?? '-'}` : 'landscape') : '');
   /** 擺位條件的鍵：兵器與合成形體會隨視窗與文字改變，其他姿勢是空字串。 */
   const layoutKey = (id: PoseId): string => weaponKey(id) || composeKey(id);
   const isLaidOut = (id: PoseId): boolean => isWeapon(id) || isCompose(id);
@@ -374,10 +380,10 @@ function createApi(o: QiStageOptions, renderer: WebGLRenderer, stage: Stage, poi
       if (!shape) throw new Error(`Shape ${id} is not loaded`);
       const recipe = SHAPES[id];
       if (recipe?.kind === 'compose') {
-        // 四個小人形：橫向一排放大一點，直向 2×2 縮進畫布寬度內並擺在文字上方（others-layout.ts）
+        // 幾個小人形：橫向一排放大一點，直向兩兩一排縮進畫布寬度內並擺在文字上方（others-layout.ts）
         const centers = recipe.parts.map((part) => part.x);
         const boxes = measureFigures(shape, centers);
-        const placed = othersFit({ boxes, portrait, cssWidth, cssHeight, textTop: composeTextTop(id) });
+        const placed = othersFit({ boxes, portrait, cssWidth, cssHeight, textTop: composeTextTop(id), topInset: composeTopInset(id) });
         data = expandTargets(arrangeFigures(shape, centers, boxes, placed.arrangement, placed.offset), side, ambient);
       } else {
         const reach = recipe?.kind === 'armed' ? armedWindow(id) : undefined;

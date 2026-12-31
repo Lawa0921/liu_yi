@@ -162,11 +162,12 @@ export const HOME_DEPTH: {
  * 左下角的窗櫺（前景第二張）只在這幾段出現：開場的站名、副標垂直排在左側一路到畫面底，課表與預約等段的內容是整寬的，左下角都有字。
  * 其餘段落左下角是空的（文字在視窗中間偏左），窗櫺才不壓到字；e2e 每段量過。
  */
-export const HOME_FG_LEFT_BEATS: readonly BeatId[] = ['fist', 'combat-a', 'combat-b', 'weapon-a', 'weapon-b', 'weapon-c'];
+export const HOME_FG_LEFT_BEATS: readonly BeatId[] = ['toddler', 'fist', 'combat-a', 'combat-b', 'weapon-a', 'weapon-b', 'weapon-c'];
 
-/** 每個段落（beat）的中景：開場與拳是院門、格鬥是木人樁、兵器三段是兵器架、其他課程是鼓、師資與課表是旗、預約回到院門。 */
+/** 每個段落（beat）的中景：開場、幼兒與拳是院門、格鬥是木人樁、兵器三段是兵器架、其他課程是鼓、師資與課表是旗、預約回到院門。 */
 export const MID_BY_BEAT: Record<BeatId, HomeMidKey> = {
   opening: 'gate',
+  toddler: 'gate',
   fist: 'gate',
   'combat-a': 'dummy',
   'combat-b': 'dummy',

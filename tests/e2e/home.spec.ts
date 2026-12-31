@@ -4,14 +4,13 @@ import {
   COACHES,
   HOME_ADULT_ORDER,
   HOME_KID_ORDER,
-  KID_EXTRA_COURSES,
   PUBLISHED_COURSES,
   basePath,
   hiddenByStyle,
   homeTitles,
 } from './helpers';
 
-// 首頁（「氣聚成人」）的 DOM 骨架：開場、課程六個 beat、其他課程、師資、課表、預約，以及大人／小孩切換。
+// 首頁（「氣聚成人」）的 DOM 骨架：開場、課程七個 beat、其他課程、師資、課表、預約，以及大人／小孩切換。
 // 光點引擎在後面的任務才接上，這裡只驗 DOM 與版面；每段的內容都是 DOM 文字，不依賴 canvas。
 
 const DEVICES = [
@@ -22,8 +21,8 @@ const DEVICES = [
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-/** 小孩三門課在首頁的先後：拳 → 格鬥 → 兵器（與 HOME_KID_ORDER 的課名一一對應）。 */
-const HOME_KID_SLUGS = ['kids-martial-arts', 'kids-self-defense', 'kids-weapons'];
+/** 小孩四門課在首頁的先後：幼兒 → 拳 → 格鬥 → 兵器（與 HOME_KID_ORDER 的課名一一對應）。 */
+const HOME_KID_SLUGS = ['toddler-martial-arts', 'kids-martial-arts', 'kids-self-defense', 'kids-weapons'];
 
 for (const device of DEVICES) {
   test.describe(`首頁內容：${device.name}`, () => {
@@ -50,9 +49,7 @@ for (const device of DEVICES) {
 
     test('每門已發布課程都有 DOM 標題與連結（不要求可見）；未發布的課程名 0 筆', async ({ page }) => {
       await page.goto('./');
-      // 幼兒武術只在課程總覽的小孩卡片裡（業主 2026-11-21「小孩課程裡面」），首頁沒有它的課程區塊。
-      const extra = new Set(KID_EXTRA_COURSES.map((c) => c.slug));
-      for (const course of PUBLISHED_COURSES.filter((c) => !extra.has(c.slug))) {
+      for (const course of PUBLISHED_COURSES) {
         const article = page.locator(`article[data-course="${course.slug}"]`);
         await expect(article, course.slug).toHaveCount(1);
         await expect(article.locator('h3'), course.slug).toHaveText(course.title);
@@ -60,9 +57,6 @@ for (const device of DEVICES) {
       }
       for (const title of ['內家養身功', '街舞一對一', '青少年格鬥基礎班']) {
         await expect(page.getByText(title)).toHaveCount(0);
-      }
-      for (const course of KID_EXTRA_COURSES) {
-        await expect(page.locator(`article[data-course="${course.slug}"]`), course.slug).toHaveCount(0);
       }
     });
 
@@ -96,14 +90,14 @@ for (const device of DEVICES) {
       await expect(page.getByText('詹前賢')).toHaveCount(0);
     });
 
-    test('兵器三段：小孩版各有一句小孩語氣的說明（持劍、持刀、持槍，編號四、五、六），大人版仍是大人的說明（大人格鬥只有一段，編號接著是三、四、五）；名稱都是課程子項的名稱', async ({ page }) => {
+    test('兵器三段：小孩版各有一句小孩語氣的說明（持劍、持刀、持槍，編號五、六、七），大人版仍是大人的說明（大人格鬥只有一段，編號接著是三、四、五）；名稱都是課程子項的名稱', async ({ page }) => {
       await page.goto('./');
       const expected = {
         kid: { 'weapon-a': '雙手握穩，劍尖向前。', 'weapon-b': '低弓步，雙手握刀向前指。', 'weapon-c': '雙手持槍，穩穩向前扎。' },
         adult: { 'weapon-a': '劍走輕靈，點、刺、削、撩。', 'weapon-b': '雙手長刀，一刀一式，直來直往。', 'weapon-c': '大槍丈二，扎、攔、拿，步步進身。' },
       } as const;
       const numbers = {
-        kid: { 'weapon-a': '四', 'weapon-b': '五', 'weapon-c': '六' },
+        kid: { 'weapon-a': '五', 'weapon-b': '六', 'weapon-c': '七' },
         adult: { 'weapon-a': '三', 'weapon-b': '四', 'weapon-c': '五' },
       } as const;
       for (const audience of ['kid', 'adult'] as const) {
@@ -117,7 +111,7 @@ for (const device of DEVICES) {
       }
     });
 
-    test('散手技擊（業主 2026-11-20）：大人只有「二 護架」一段，沒有直拳；小孩的防身格鬥仍是兩段（二、三）', async ({ page }) => {
+    test('散手技擊（業主 2026-11-20）：大人只有「二 護架」一段，沒有直拳；小孩的防身格鬥仍是兩段（三、四）', async ({ page }) => {
       await page.goto('./');
       // 大人：格鬥第二段沒有大人的面板，頁面上整段不出現（高度 0），全頁沒有「直拳」
       await expect(page.locator('[data-beat="combat-b"] [data-audience-panel="adult"]')).toHaveCount(0);
@@ -128,7 +122,21 @@ for (const device of DEVICES) {
       await page.getByRole('button', { name: '小孩' }).click();
       await expect(page.locator('[data-beat="combat-a"] [data-audience-panel="kid"]')).toBeVisible();
       await expect(page.locator('[data-beat="combat-b"] [data-audience-panel="kid"]')).toBeVisible();
-      await expect(page.locator('[data-beat="combat-b"] [data-audience-panel="kid"]')).toContainText('三');
+      await expect(page.locator('[data-beat="combat-b"] [data-audience-panel="kid"]')).toContainText('四');
+    });
+
+    test('幼兒武術（業主 2026-12）：小孩版的第一段，編號一、連到課程頁；大人版整段不出現', async ({ page }) => {
+      await page.goto('./');
+      const beat = page.locator('[data-beat="toddler"]');
+      await expect(beat.locator('[data-audience-panel="adult"]')).toHaveCount(0);
+      await expect(beat).toBeHidden();
+      await page.getByRole('button', { name: '小孩' }).click();
+      const panel = beat.locator('[data-audience-panel="kid"]');
+      await expect(panel).toBeVisible();
+      await expect(panel.locator('h3')).toHaveText('幼兒武術');
+      await expect(panel).toContainText('一起練');
+      await expect(panel.locator('a')).toHaveAttribute('href', /courses\/toddler-martial-arts\/$/);
+      await expect(page.locator('#courses [data-beat]').first()).toHaveAttribute('data-beat', 'toddler');
     });
 
     test('其他課程：巴西柔術、核心瑜珈，另有「所有課程」連到課程總覽', async ({ page }) => {
@@ -308,6 +316,25 @@ test.describe('段落跳轉：手機', () => {
     await expect(page.locator('nav.home-rail')).toBeHidden();
   });
 
+  test('在大人版第一段（拳）按「小孩」：畫面移到小孩版的第一段幼兒武術；再按「大人」回到拳', async ({ page }) => {
+    const centered = () =>
+      page.evaluate(() => {
+        const hit = [...document.querySelectorAll<HTMLElement>('[data-beat]')].find((el) => {
+          const box = el.getBoundingClientRect();
+          return box.height > 0 && box.top <= innerHeight / 2 && box.bottom > innerHeight / 2;
+        });
+        return hit?.dataset.beat;
+      });
+    await page.goto('./');
+    await page.locator('[data-beat="fist"]').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(300); // 等 IntersectionObserver 回報目前這一段
+    await page.getByRole('button', { name: '小孩' }).click();
+    await expect.poll(centered).toBe('toddler');
+    await page.waitForTimeout(300);
+    await page.getByRole('button', { name: '大人' }).click();
+    await expect.poll(centered).toBe('fist');
+  });
+
   test('先捲到課程段，切換小孩期間沒有水平外溢', async ({ page }) => {
     await page.goto('./');
     await page.locator('#courses').scrollIntoViewIfNeeded();
@@ -338,7 +365,7 @@ test.describe('段落跳轉：手機', () => {
 test.describe('課程段版面', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('切換鈕在課程段期間黏在畫面上方，離開課程段就收起；切換只多出（或收起）小孩才有的格鬥第二段，其餘長度不變', async ({ page }) => {
+  test('切換鈕在課程段期間黏在畫面上方，離開課程段就收起；切換只多出（或收起）小孩才有的幼兒武術與格鬥第二段，其餘長度不變', async ({ page }) => {
     await page.goto('./');
     const toggle = page.locator('.audience-switch__inner');
     const scrollHeight = () => page.evaluate(() => document.documentElement.scrollHeight);
@@ -347,7 +374,9 @@ test.describe('課程段版面', () => {
     await page.locator('[data-beat="combat-a"]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await expect(toggle).toBeInViewport({ ratio: 1 });
     await page.getByRole('button', { name: '小孩' }).click();
-    const extra = await page.locator('[data-beat="combat-b"]').evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    const extra = await page
+      .locator('[data-beat-only="kid"]')
+      .evaluateAll((els) => Math.round(els.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0)));
     expect(extra).toBeGreaterThan(0);
     expect(Math.abs((await scrollHeight()) - heightBefore - extra)).toBeLessThanOrEqual(1);
     await page.getByRole('button', { name: '大人' }).click();
@@ -357,7 +386,7 @@ test.describe('課程段版面', () => {
     await expect(toggle).not.toBeInViewport();
   });
 
-  test('每個課程 beat 的高度等於外框內可視高度；大人沒有格鬥第二段（高度 0），小孩有', async ({ page }) => {
+  test('每個課程 beat 的高度等於外框內可視高度；大人沒有幼兒武術與格鬥第二段（高度 0），小孩有', async ({ page }) => {
     await page.goto('./');
     const heights = () =>
       page.evaluate(() =>
@@ -368,12 +397,12 @@ test.describe('課程段版面', () => {
       );
     const expected = {
       adult: ['fist', 'combat-a', 'weapon-a', 'weapon-b', 'weapon-c'],
-      kid: ['fist', 'combat-a', 'combat-b', 'weapon-a', 'weapon-b', 'weapon-c'],
+      kid: ['toddler', 'fist', 'combat-a', 'combat-b', 'weapon-a', 'weapon-b', 'weapon-c'],
     };
     for (const audience of ['adult', 'kid'] as const) {
       if (audience === 'kid') await page.getByRole('button', { name: '小孩' }).click();
       const all = await heights();
-      expect(all.map((h) => h.id), audience).toEqual(expected.kid); // DOM 裡六段都在
+      expect(all.map((h) => h.id), audience).toEqual(expected.kid); // DOM 裡七段都在
       const shown = all.filter((h) => h.height > 0);
       expect(shown.map((h) => h.id), audience).toEqual(expected[audience]);
       for (const { id, height } of shown) expect(height, `${audience} ${id}`).toBeGreaterThanOrEqual(900 - 72 - 56 - 1);

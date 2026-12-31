@@ -142,6 +142,8 @@ describe('首頁景深（HOME_DEPTH、MID_BY_BEAT）', () => {
   it('每個 beat 都有中景，且都是 HOME_DEPTH.mids 裡的一種；兵器三段是兵器架，開場是院門', () => {
     for (const beat of BEATS) expect(Object.keys(HOME_DEPTH.mids), beat).toContain(MID_BY_BEAT[beat]);
     expect(MID_BY_BEAT['opening']).toBe('gate');
+    expect(MID_BY_BEAT['toddler']).toBe('gate');
+    expect(HOME_FG_LEFT_BEATS).toContain('toddler');
     for (const beat of ['weapon-a', 'weapon-b', 'weapon-c'] as const) expect(MID_BY_BEAT[beat]).toBe('rack');
     expect(new Set(Object.values(MID_BY_BEAT)).size).toBeGreaterThanOrEqual(3);
   });

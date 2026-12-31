@@ -18,6 +18,7 @@ export type Audience = 'adult' | 'kid';
 
 export type BeatId =
   | 'opening'
+  | 'toddler'
   | 'fist'
   | 'combat-a'
   | 'combat-b'
@@ -50,11 +51,13 @@ export type PoseId =
   | 'kid-defense-b'
   | 'kid-weapon'
   | 'kid-miaodao'
-  | 'kid-spear';
+  | 'kid-spear'
+  | 'toddlers';
 
 /** 首頁 beat 的先後順序（即頁面由上而下）。 */
 export const BEATS: readonly BeatId[] = [
   'opening',
+  'toddler',
   'fist',
   'combat-a',
   'combat-b',
@@ -69,10 +72,11 @@ export const BEATS: readonly BeatId[] = [
 
 /**
  * 只屬於某一個對象的 beat：另一個對象的頁面上整段不顯示（`CourseBeat` 不輸出那個對象的面板，段落在該對象下 `display: none`，
- * 高度 0，捲動模型會跳過它；切換對象時若正停在這一段，`audience-anchor.ts` 把畫面移回同分類的前一段）。
+ * 高度 0，捲動模型會跳過它；切換對象時若正停在這一段，`audience-anchor.ts` 把畫面移到課程段裡最近的一段）。
  * 業主 2026-11-20：大人「散手技擊」只留護架、刪掉直拳，所以 `combat-b` 只剩小孩（防身格鬥的出拳）。
+ * 業主 2026-12：首頁小孩版的第一門課是幼兒武術（`toddler`），大人沒有這一段。
  */
-export const BEAT_ONLY_FOR: Partial<Record<BeatId, Audience>> = { 'combat-b': 'kid' };
+export const BEAT_ONLY_FOR: Partial<Record<BeatId, Audience>> = { toddler: 'kid', 'combat-b': 'kid' };
 
 export function beatShownFor(beat: BeatId, audience: Audience): boolean {
   const only = BEAT_ONLY_FOR[beat];
@@ -86,14 +90,14 @@ export const BEATS_FOR: Record<Audience, readonly BeatId[]> = {
 };
 
 /**
- * 小孩版只換「拳」「格鬥」「兵器 a」四段；開場、其他課程、師資、課表、預約與大人版相同，
- * 兵器 b、c 也沿用大人的妙刀與槍。
+ * 小孩版的課程段（幼兒、拳、格鬥、兵器）都是小孩的姿勢；開場、其他課程、師資、課表、預約與大人版相同。
  * 大人沒有 `combat-b`（見 `BEAT_ONLY_FOR`）；表上仍要有值（型別是完整的 Record，預取也會查到），給 `guard`：
- * 萬一被捲到（例如樣式還沒套上），姿勢延續護架，不換形體也不炸開。
+ * 萬一被捲到（例如樣式還沒套上），姿勢延續護架，不換形體也不炸開。`toddler` 同理，給下一段的 `dingzhou`。
  */
 export const POSE_BY_BEAT: Record<Audience, Record<BeatId, PoseId>> = {
   adult: {
     opening: 'land',
+    toddler: 'dingzhou',
     fist: 'dingzhou',
     'combat-a': 'guard',
     'combat-b': 'guard',
@@ -107,6 +111,7 @@ export const POSE_BY_BEAT: Record<Audience, Record<BeatId, PoseId>> = {
   },
   kid: {
     opening: 'land',
+    toddler: 'toddlers',
     fist: 'kid-wushu',
     'combat-a': 'kid-defense-a',
     'combat-b': 'kid-defense-b',
@@ -148,6 +153,8 @@ export const BURSTS: Record<PoseId, Burst> = {
   guard: { dir: [1, 0.1, 0], power: 3.0, mode: 1 },
   // 新姿勢：others 四個小人形同時升起、salute 抱拳收勢（力道取 1.4–1.8，不搶戲）
   others: { dir: [0, 1, 0], power: 1.8, mode: 2 },
+  // 幼兒武術的三個小小孩，同 others 一起升起
+  toddlers: { dir: [0, 1, 0], power: 1.8, mode: 2 },
   salute: { dir: [0, -1, 0], power: 1.4, mode: 2 },
   flow: { dir: [1, 0, 0], power: 1.0, mode: 0 },
   seal: { dir: [0, -1, 0], power: 2.0, mode: 3 },

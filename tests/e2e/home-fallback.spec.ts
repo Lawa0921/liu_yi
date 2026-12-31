@@ -657,7 +657,7 @@ for (const device of DEVICES) {
       // 兩組面板（大人、小孩）的每一門課都顯示
       for (const audience of ['adult', 'kid'] as const) {
         const titles = homeTitles(page, audience);
-        expect(await titles.count(), audience).toBe(3);
+        expect(await titles.count(), audience).toBe(audience === 'kid' ? 4 : 3); // 小孩多一門幼兒武術
         for (const title of await titles.all()) await expect(title, audience).toBeVisible();
       }
 

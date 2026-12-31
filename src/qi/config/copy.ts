@@ -12,11 +12,11 @@
  */
 import type { Audience, BeatId } from './poses';
 
-type CourseBeatId = Extract<BeatId, 'fist' | 'combat-a' | 'combat-b' | 'weapon-a' | 'weapon-b' | 'weapon-c'>;
+type CourseBeatId = Extract<BeatId, 'toddler' | 'fist' | 'combat-a' | 'combat-b' | 'weapon-a' | 'weapon-b' | 'weapon-c'>;
 
 /**
  * 課程段各 beat 的序號：各對象自己從一路數下來，中間不跳號（頁面上看到的是一、二、三……）。
- * 大人的格鬥只有護架一段（業主 2026-11-20 刪掉直拳，沒有 combat-b），所以大人是一到五；小孩仍是一到六。
+ * 大人的格鬥只有護架一段（業主 2026-11-20 刪掉直拳，沒有 combat-b），所以大人是一到五；小孩最前面多了幼兒武術（業主 2026-12），是一到七。
  */
 export const BEAT_NO: Record<Audience, Partial<Record<CourseBeatId, string>>> = {
   adult: {
@@ -27,12 +27,13 @@ export const BEAT_NO: Record<Audience, Partial<Record<CourseBeatId, string>>> = 
     'weapon-c': '五',
   },
   kid: {
-    fist: '一',
-    'combat-a': '二',
-    'combat-b': '三',
-    'weapon-a': '四',
-    'weapon-b': '五',
-    'weapon-c': '六',
+    toddler: '一',
+    fist: '二',
+    'combat-a': '三',
+    'combat-b': '四',
+    'weapon-a': '五',
+    'weapon-b': '六',
+    'weapon-c': '七',
   },
 };
 
@@ -66,12 +67,14 @@ export const COPY: {
     // 散手技擊（格鬥）：拳擊／散打的實戰架式（業主附護架照片）；第二式直拳業主 2026-11-20 要求刪掉
     guard: { no: '二', name: '護架', lines: ['雙拳護頭，側身站穩。'] },
     // 小孩：課程內文有首句時，頁面優先用首句（src/lib/home.ts 的 firstSentence），這裡是備用與名稱
-    'kid-wushu': { no: '一', name: '起手', lines: ['雙拳護身，站穩再出手。'] },
-    'kid-defense-a': { no: '二', name: '推掌', lines: ['一掌推出，守住自己的空間。'] },
-    'kid-defense-b': { no: '三', name: '出拳', lines: ['拳送出去，也要收得回來。'] },
-    'kid-weapon': { no: '四', name: '持劍', lines: ['雙手握穩，劍尖向前。'] },
-    'kid-miaodao': { no: '五', name: '持刀', lines: ['低弓步，雙手握刀向前指。'] },
-    'kid-spear': { no: '六', name: '持槍', lines: ['雙手持槍，穩穩向前扎。'] },
+    // 幼兒武術例外：內文首句太長，固定用這裡的短句
+    toddlers: { no: '一', name: '一起練', lines: ['跟著教練，動動手、伸伸腿。'] },
+    'kid-wushu': { no: '二', name: '起手', lines: ['雙拳護身，站穩再出手。'] },
+    'kid-defense-a': { no: '三', name: '推掌', lines: ['一掌推出，守住自己的空間。'] },
+    'kid-defense-b': { no: '四', name: '出拳', lines: ['拳送出去，也要收得回來。'] },
+    'kid-weapon': { no: '五', name: '持劍', lines: ['雙手握穩，劍尖向前。'] },
+    'kid-miaodao': { no: '六', name: '持刀', lines: ['低弓步，雙手握刀向前指。'] },
+    'kid-spear': { no: '七', name: '持槍', lines: ['雙手持槍，穩穩向前扎。'] },
   },
 
   weapons: {

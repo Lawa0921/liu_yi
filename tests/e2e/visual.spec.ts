@@ -469,7 +469,7 @@ function metricsOf(m: Measured, device: Device, texts: Box[], label: string): Me
 
 /**
  * 人形亮點外框高占 canvas 高的下限，依架勢與裝置分（依控制者裁定，取代計畫表的單一 45%–90%）：
- *   - 桌機：站姿（land、salute、guard）45%–90%；蹲低架勢（dingzhou、kid-*）與 others（四個小人形）25%–90%。
+ *   - 桌機：站姿（land、salute、guard）45%–90%；蹲低架勢（dingzhou、kid-*）與合成形體（others 四個、toddlers 三個小人形）25%–90%。
  *     （散手原本的第二式直拳 jab 業主 2026-11-20 要求刪掉，大人格鬥只剩護架。）
  *   - 手機直向：站姿 35%–90%、蹲低架勢與 others 20%–90%。直向要讓位給下方的文字，取景（`engine/framing.ts`：可視寬固定 2.75 世界單位）
  *     是使用者看過的，所以不把取景拉近，改放寬門檻（實測：land 37.6%、salute 37.4%、kao 22.3%；kao 是散手改版前的貼山靠）。
@@ -581,6 +581,7 @@ const HUMAN_CASES: HumanCase[] = [
   { pose: 'dingzhou', beat: 'fist', label: 'dingzhou', stance: 'crouch' },
   { pose: 'guard', beat: 'combat-a', label: 'guard（散手護架）', stance: 'stand' },
   { pose: 'kid-wushu', beat: 'fist', label: 'kid-wushu（切小孩）', stance: 'crouch', kid: true },
+  { pose: 'toddlers', beat: 'toddler', label: 'toddlers（幼兒武術，切小孩）', stance: 'crouch', kid: true },
   { pose: 'salute', beat: 'coaches', label: 'salute', stance: 'stand' },
   { pose: 'others', beat: 'others', label: 'others', stance: 'crouch' },
 ];
@@ -595,17 +596,19 @@ async function measureHuman(page: Page, device: Device, c: HumanCase): Promise<M
     await run(page, 1500);
     expect(await page.evaluate(() => (window as unknown as W).__qi.debug.meanError()), `${c.pose} 已聚合`).toBeLessThan(0.05);
   } else if (c.kid) {
-    await settlePose(page, c.beat, 'dingzhou');
+    await settlePose(page, 'fist', 'dingzhou');
     await page.getByRole('button', { name: '小孩' }).click();
     await expect(html(page)).toHaveAttribute('data-audience', 'kid');
-    await run(page, 200);
-    await expect(html(page)).toHaveAttribute('data-qi-pose', c.pose, READY);
-    await run(page, 3500);
-    expect(await page.evaluate(() => (window as unknown as W).__qi.debug.meanError()), `${c.pose} 已聚合`).toBeLessThan(0.05);
+    await settlePose(page, c.beat, c.pose);
   } else {
     await settlePose(page, c.beat, c.pose);
   }
   const measured = await shoot(page, `${c.pose}-${device.tag ?? device.slug}`);
+  if (c.pose === 'toddlers' && device.slug === 'mobile') {
+    // 幼兒段的畫面上緣黏著「大人｜小孩」切換鈕：上排的小人形不能鑽到它底下
+    const bar = (await page.locator('.audience-switch__inner').boundingBox())!;
+    expect(measured.figure.top, '小人形在切換鈕之下').toBeGreaterThanOrEqual(bar.y + bar.height);
+  }
   return metricsOf(measured, device, await textRects(page, beatText(c.beat)), c.pose);
 }
 
@@ -814,12 +817,13 @@ for (const device of DEVICES) {
 test.describe(`引擎截圖：${SMALL_PHONE.name}`, () => {
   test.use({ viewport: SMALL_PHONE.viewport });
 
-  const c = HUMAN_CASES.find((item) => item.pose === 'others')!;
-  test(`${c.label}：人形標準`, async ({ page }) => {
-    const metrics = await measureHuman(page, SMALL_PHONE, c);
-    expectPlacement(metrics, SMALL_PHONE);
-    expectHeight(metrics, c.stance, SMALL_PHONE);
-  });
+  for (const c of HUMAN_CASES.filter((item) => item.pose === 'others' || item.pose === 'toddlers')) {
+    test(`${c.label}：人形標準`, async ({ page }) => {
+      const metrics = await measureHuman(page, SMALL_PHONE, c);
+      expectPlacement(metrics, SMALL_PHONE);
+      expectHeight(metrics, c.stance, SMALL_PHONE);
+    });
+  }
 });
 
 // ── 7. 減少動態的靜態圖 ───────────────────────────────────────

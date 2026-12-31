@@ -1,9 +1,12 @@
 // 首頁的內容模型（純邏輯，不依賴 astro:content，可單元測試）。
-// 頁面把已發布的課程與教練交進來，這裡排出「拳 → 格鬥 → 兵器」三步、其他課程與師資。
+// 頁面把已發布的課程與教練交進來，這裡排出「（小孩的幼兒武術 →）拳 → 格鬥 → 兵器」、其他課程與師資。
 // 某對象或某分類沒有課、沒有教練、沒有其他課程時，結果就是少一段或空陣列，不留空殼（RF4）。
 import type { BeatId } from '../qi/config/poses';
 
 export type Category3 = 'fist' | 'combat' | 'weapon';
+
+/** 課程段的一步：三個主分類，加上只屬於小孩的幼兒武術（內容裡的分類是「其他」）。 */
+export type StepCategory = 'toddler' | Category3;
 
 /** 首頁課程段的順序（設計 §7）。課程總覽頁另有自己的順序（兵器 → 拳術 → 格鬥）。 */
 export const STEP_ORDER: readonly Category3[] = ['fist', 'combat', 'weapon'];
@@ -30,7 +33,7 @@ export interface CourseLike {
 }
 
 export interface StepModel<C extends CourseLike = CourseLike> {
-  category: Category3;
+  category: StepCategory;
   beats: BeatId[];
   adult?: C;
   kid?: C;
@@ -51,7 +54,9 @@ export function buildHomeModel<C extends CourseLike, K extends CoachLike>(
 ): { steps: StepModel<C>[]; others: C[]; coaches: (K & { teaches: string[] })[] } {
   const published = courses.filter((course) => course.data.published).sort(byOrder);
 
-  const steps = STEP_ORDER.flatMap((category): StepModel<C>[] => {
+  // 小孩的幼兒武術（分類是「其他」、只給小孩）：業主 2026-12 要求首頁小孩版的順序是幼兒武術 → 兒童武術 → 防身格鬥 → 防身兵器。
+  const toddler = published.find((course) => course.data.category === 'other' && course.data.audience === 'kid');
+  const mainSteps = STEP_ORDER.flatMap((category): StepModel<C>[] => {
     const pick = (audience: 'adult' | 'kid') =>
       published.find((course) => course.data.category === category && course.data.audience === audience);
     const adult = pick('adult');
@@ -60,11 +65,12 @@ export function buildHomeModel<C extends CourseLike, K extends CoachLike>(
     if (!adult && !kid) return [];
     return [{ category, beats: [...BEATS_BY_CATEGORY[category]], adult, kid }];
   });
+  const steps: StepModel<C>[] = toddler ? [{ category: 'toddler', beats: ['toddler'], kid: toddler }, ...mainSteps] : mainSteps;
 
-  // 只列大人小孩都適合的；只給單一對象的「其他」課（小孩的幼兒武術）放在課程總覽該對象的卡片裡（src/lib/courses.ts 的 cardsFor）。
+  // 只列大人小孩都適合的；小孩的幼兒武術在上面的 steps；其餘只給單一對象的「其他」課只放在課程總覽該對象的卡片裡（src/lib/courses.ts 的 cardsFor）。
   const others = published.filter((course) => course.data.category === 'other' && course.data.audience === 'all');
 
-  // 首頁上出現的課：三幕的大人／小孩課＋其他課程。教練的「專長」只列這些（教練頁另外列出全部任教課程）。
+  // 首頁上出現的課：課程段各步的大人／小孩課＋其他課程。教練的「專長」只列這些（教練頁另外列出全部任教課程）。
   const onHome = new Set<C>([...steps.flatMap((step) => [step.adult, step.kid]).filter((c): c is C => Boolean(c)), ...others]);
 
   const teachers = coaches

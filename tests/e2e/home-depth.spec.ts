@@ -446,7 +446,7 @@ const textBoxes = (page: Page): Promise<Box[]> =>
     return out;
   });
 
-/** 每一段都量（不只是有光點人形的那幾段）：前景是固定在視窗角落的，每一段停下來時都不得壓到文字。大人沒有 combat-b（只屬於小孩）。 */
+/** 每一段都量（不只是有光點人形的那幾段）：前景是固定在視窗角落的，每一段停下來時都不得壓到文字。大人沒有 toddler、combat-b（只屬於小孩；幼兒段另外切到小孩量）。 */
 const ALL_BEATS: { beat: BeatId; pose: string }[] = [
   { beat: 'opening', pose: 'land' },
   { beat: 'fist', pose: 'dingzhou' },
@@ -458,6 +458,7 @@ const ALL_BEATS: { beat: BeatId; pose: string }[] = [
   { beat: 'coaches', pose: 'salute' },
   { beat: 'pricing', pose: 'scroll' },
   { beat: 'booking', pose: 'crest' },
+  { beat: 'toddler', pose: 'toddlers' },
 ];
 
 for (const size of [
@@ -471,6 +472,10 @@ for (const size of [
     test('每一張前景（簷角、窗櫺）的不透明外框與每段可見的文字、段落導覽、光點外框都不相交；每段都量', async ({ page }) => {
       await open(page);
       for (const { beat, pose } of ALL_BEATS) {
+        if (beat === 'toddler') {
+          await page.locator('[data-audience-option="kid"]').evaluate((el: HTMLElement) => el.click());
+          await expect(page.locator('html')).toHaveAttribute('data-audience', 'kid');
+        }
         await settlePose(page, beat, pose);
         // 窗櫺的淡入淡出是 CSS 轉場（走文件時間軸，不受假時鐘控制）：用真實時間等到它停在該有的值
         const portrait = size.width / size.height <= 0.8; // 直向版面：只有一張簷角（翻到左上），窗櫺不顯示
