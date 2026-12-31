@@ -17,6 +17,32 @@ describe('anchorScrollY：切換對象時正停在對方沒有的段落，移回
     expect(anchorScrollY(afterSwitchToAdult, 'combat-b', VH)).toBe(1700 + 400 - 450);
   });
 
+  it('小孩停在幼兒段（課程段的第一段）切到大人：前面只剩開場，往後落到拳那一段的中央，不退回開場', () => {
+    const beats: BeatRect[] = [
+      { id: 'opening', top: 0, height: 900 },
+      { id: 'toddler', top: 900, height: 0 },
+      ...afterSwitchToAdult.slice(1),
+    ];
+    expect(anchorScrollY(beats, 'toddler', VH)).toBe(900 + 400 - 450);
+    expect(anchorScrollY(beats, 'combat-b', VH)).toBe(1700 + 400 - 450);
+    expect(anchorScrollY(beats.slice(0, 2), 'toddler', VH), '後面也沒有可停的段落').toBeUndefined();
+  });
+
+  it('大人停在課程段的第一段（拳）切到小孩：小孩版的第一段是上方的幼兒武術，移到它的中央，不要讓人錯過', () => {
+    const kid: BeatRect[] = [
+      { id: 'opening', top: 0, height: 900 },
+      { id: 'toddler', top: 900, height: 800 },
+      { id: 'fist', top: 1700, height: 800 },
+      { id: 'combat-a', top: 2500, height: 800 },
+    ];
+    expect(anchorScrollY(kid, 'fist', VH)).toBe(900 + 400 - 450);
+    expect(anchorScrollY(kid, 'combat-a', VH), '停在後面的段落：不動').toBeUndefined();
+  });
+
+  it('停在拳、切到沒有幼兒段的大人版：不動', () => {
+    expect(anchorScrollY([{ id: 'opening', top: 0, height: 900 }, { id: 'toddler', top: 900, height: 0 }, ...afterSwitchToAdult.slice(1)], 'fist', VH)).toBeUndefined();
+  });
+
   it('原本停的段落切換後仍顯示：不動（回 undefined）', () => {
     expect(anchorScrollY(afterSwitchToAdult, 'combat-a', VH)).toBeUndefined();
     expect(anchorScrollY(afterSwitchToAdult, 'weapon-a', VH)).toBeUndefined();

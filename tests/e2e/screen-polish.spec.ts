@@ -329,8 +329,8 @@ const SHORT_DESKTOP = [
   { width: 1440, height: 800 },
   { width: 1280, height: 800 },
 ];
-const PHONE_BEATS = ['fist', 'weapon-a', 'weapon-b', 'weapon-c'] as const;
-const ALL_BEATS = ['fist', 'combat-a', 'combat-b', 'weapon-a', 'weapon-b', 'weapon-c'] as const;
+const PHONE_BEATS = ['toddler', 'fist', 'weapon-a', 'weapon-b', 'weapon-c'] as const;
+const ALL_BEATS = ['toddler', 'fist', 'combat-a', 'combat-b', 'weapon-a', 'weapon-b', 'weapon-c'] as const;
 
 const switcherOverlap = (page: Page, beat: BeatId) =>
   page.evaluate((id) => {
@@ -356,7 +356,7 @@ for (const [label, sizes, beats] of [
       for (const beat of beats) {
         test(`${beat} 段：切換鈕與 .beat__text 不相交（大人、小孩；只屬於一個對象的段落只量那個對象）`, async ({ page }) => {
           await open(page);
-          // 格鬥第二段（combat-b）大人沒有（業主 2026-11-20 刪掉直拳）：只量小孩；切換前先停在兩個對象都有的格鬥第一段
+          // 幼兒武術（toddler）與格鬥第二段（combat-b）大人沒有：只量小孩；切換前先停在兩個對象都有的格鬥第一段
           for (const audience of (['adult', 'kid'] as const).filter((a) => beatShownFor(beat, a))) {
             await scrollToBeat(page, beatShownFor(beat, 'adult') ? beat : 'combat-a');
             await page.clock.runFor(300);

@@ -49,9 +49,9 @@ export function cardTitles(page: Page, audience: 'adult' | 'kid') {
   return page.locator(`[data-audience-panel="${audience}"] .course-card h3`);
 }
 
-/** 首頁課程段的順序：拳 → 格鬥 → 兵器（設計 §7；課程總覽頁仍是兵器 → 拳術 → 格鬥）。 */
+/** 首頁課程段的順序：拳 → 格鬥 → 兵器，小孩最前面多了幼兒武術（設計 §7、業主 2026-12；課程總覽頁仍是兵器 → 拳術 → 格鬥）。 */
 export const HOME_ADULT_ORDER = ['八極專修', '散手技擊', '中式兵器'];
-export const HOME_KID_ORDER = ['兒童武術', '防身格鬥', '防身兵器'];
+export const HOME_KID_ORDER = ['幼兒武術', '兒童武術', '防身格鬥', '防身兵器'];
 
 /** 首頁指定對象那一組面板裡的課名（依畫面順序）。 */
 export function homeTitles(page: Page, audience: 'adult' | 'kid') {

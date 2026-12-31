@@ -84,6 +84,16 @@ export const SHAPES: Record<string, ShapeRecipe> = {
       { figure: 'kao', scale: 0.38, x: 1.3 },
     ],
   },
+  // 幼兒武術：三個既有的兒童人形一起練。縮成 0.65 後各寬約 0.61／1.03／0.85、高約 1.12／0.94／1.03；
+  // x 取使相鄰兩個的空隙大於 0.1，而且每個人形都落在自己中線的分組裡（shapes/arrange.ts 的 figureIndexOf）。
+  toddlers: {
+    kind: 'compose',
+    parts: [
+      { figure: 'kid-defense-a', scale: 0.65, x: -1.1 },
+      { figure: 'kid-wushu', scale: 0.65, x: 0 },
+      { figure: 'kid-defense-b', scale: 0.65, x: 1.1 },
+    ],
+  },
   'kid-wushu': { kind: 'figure', figure: 'kid-wushu' },
   'kid-defense-a': { kind: 'figure', figure: 'kid-defense-a' },
   'kid-defense-b': { kind: 'figure', figure: 'kid-defense-b' },

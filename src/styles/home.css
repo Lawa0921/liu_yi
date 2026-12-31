@@ -1143,12 +1143,22 @@ html[data-audience='kid'] [data-audience-option='kid'] {
     font-size: var(--text-base);
   }
 
+  /* 師資卡在窄螢幕收緊上下間距：專長會折成三行（最多四門課），不收緊的話文字區往上長、壓到抱拳的人形。 */
   .coach-list {
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-3);
   }
 
   .coach-entry {
-    padding: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .coach-entry__role {
+    margin: 0 0 var(--space-1);
+  }
+
+  .coach-entry__teaches {
+    margin-bottom: var(--space-1);
+    line-height: 1.5;
   }
 
   .coach-entry__name {

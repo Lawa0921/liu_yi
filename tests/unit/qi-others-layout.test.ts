@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { framingFor } from '../../src/qi/engine/framing';
-import { OTHERS_LANDSCAPE, OTHERS_MARGIN_PX, OTHERS_MAX_SCALE, OTHERS_MIN_SCALE, OTHERS_TEXT_GAP_PX, othersFit, othersMarginFor, othersTextGapFor } from '../../src/qi/engine/others-layout';
+import { OTHERS_INSET_GAP_PX, OTHERS_LANDSCAPE, OTHERS_MARGIN_PX, OTHERS_MAX_SCALE, OTHERS_MIN_SCALE, OTHERS_TEXT_GAP_PX, othersFit, othersMarginFor, othersTextGapFor } from '../../src/qi/engine/others-layout';
 import { arrangeFigures, arrangedSize, figureIndexOf, measureFigures, type Arrangement, type FigureBox } from '../../src/qi/shapes/arrange';
 import type { Shape } from '../../src/qi/shapes/format';
 import { rng } from '../../src/qi/shapes/rng';
@@ -207,6 +207,46 @@ describe('othersFit（橫向一排、直向 2×2 縮進畫布並避開文字）'
       expect(fit.arrangement.scale).toBeGreaterThanOrEqual(OTHERS_MIN_SCALE);
     });
   }
+
+  // 幼兒段的 toddlers：三個人形
+  it('三個人形：橫向一排；直向上面一個、下面兩個，都在畫布內且在文字之上', () => {
+    const three = boxes.slice(0, 3);
+    expect(othersFit({ boxes: three, portrait: false, cssWidth: 1412, cssHeight: 772 }).arrangement.rows).toEqual([[0, 1, 2]]);
+    const fit = othersFit({ boxes: three, portrait: true, cssWidth: 390, cssHeight: 776, textTop: 332 });
+    expect(fit.arrangement.rows).toEqual([[0], [1, 2]]);
+    const frame = framingFor(390 / 776, true);
+    const size = arrangedSize(three, fit.arrangement);
+    const pxPerWorld = 776 / frame.visibleH;
+    expect(size.width * pxPerWorld).toBeLessThanOrEqual(390 - 2 * OTHERS_MARGIN_PX + 0.5);
+    const py = (y: number) => 776 * (0.5 - (y - frame.lookY) / frame.visibleH);
+    expect(py(fit.offset.y + size.height)).toBeGreaterThanOrEqual(OTHERS_MARGIN_PX - 0.5);
+    expect(332 - py(fit.offset.y)).toBeGreaterThanOrEqual(OTHERS_TEXT_GAP_PX - 0.5);
+  });
+
+  // 幼兒段的畫布上緣有「大人｜小孩」切換鈕（課程段期間黏著）：小人形不能鑽到它底下
+  it('直向：上緣被切換鈕擋住（topInset）時，整組人形都在它之下，仍在文字之上', () => {
+    const three = boxes.slice(0, 3);
+    const frame = framingFor(390 / 776, true);
+    const py = (y: number) => 776 * (0.5 - (y - frame.lookY) / frame.visibleH);
+    const fit = othersFit({ boxes: three, portrait: true, cssWidth: 390, cssHeight: 776, textTop: 440, topInset: 64 });
+    expect(fit.arrangement.rows).toEqual([[0], [1, 2]]);
+    expect(py(fit.offset.y + arrangedSize(three, fit.arrangement).height)).toBeGreaterThanOrEqual(64 + OTHERS_INSET_GAP_PX - 0.5);
+    expect(440 - py(fit.offset.y)).toBeGreaterThanOrEqual(OTHERS_TEXT_GAP_PX - 0.5);
+  });
+
+  it('直向：高度很少（320×568 的小手機）時三個人形改排一排，比上一下二大；others 的四個不變', () => {
+    const three = boxes.slice(0, 3);
+    const at = { portrait: true, cssWidth: 320, cssHeight: 512, textTop: 178, topInset: 62 };
+    const fit = othersFit({ boxes: three, ...at });
+    expect(fit.arrangement.rows).toEqual([[0, 1, 2]]);
+    expect(fit.arrangement.scale).toBeGreaterThan(OTHERS_MIN_SCALE);
+    expect(othersFit({ boxes, ...at }).arrangement.rows).toEqual([[0, 1], [2, 3]]);
+  });
+
+  it('topInset 沒給、不是有限數、或比邊界還小：與沒有一樣', () => {
+    const base = { boxes, portrait: true, cssWidth: 390, cssHeight: 776, textTop: 332 };
+    for (const topInset of [undefined, Number.NaN, 0, -20]) expect(othersFit({ ...base, topInset })).toEqual(othersFit(base));
+  });
 
   it('邊界隨畫布放大：手機維持最小值，平板（1024×1238）按畫布尺寸的比例放大', () => {
     expect(othersMarginFor(390, 776)).toBe(OTHERS_MARGIN_PX);

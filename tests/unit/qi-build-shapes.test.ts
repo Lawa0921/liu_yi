@@ -75,11 +75,11 @@ beforeAll(async () => {
 }, 120_000);
 
 describe('SHAPES 配方', () => {
-  it('鍵恰為二十個形體 id，且等於 FIGURES ∪ 三件兵器 ∪ 小孩持劍、持刀、持槍 ∪ seal ∪ scroll ∪ crest ∪ others', () => {
+  it('鍵恰為二十一個形體 id，且等於 FIGURES ∪ 三件兵器 ∪ 小孩持劍、持刀、持槍 ∪ seal ∪ scroll ∪ crest ∪ others ∪ toddlers', () => {
     expect([...IDS].sort()).toEqual(
-      ['lift', 'land', 'dingzhou', 'chengchui', 'kao', 'guard', 'jian', 'miaodao', 'spear', 'salute', 'seal', 'scroll', 'crest', 'others', 'kid-wushu', 'kid-defense-a', 'kid-defense-b', 'kid-weapon', 'kid-miaodao', 'kid-spear'].sort(),
+      ['lift', 'land', 'dingzhou', 'chengchui', 'kao', 'guard', 'jian', 'miaodao', 'spear', 'salute', 'seal', 'scroll', 'crest', 'others', 'kid-wushu', 'kid-defense-a', 'kid-defense-b', 'kid-weapon', 'kid-miaodao', 'kid-spear', 'toddlers'].sort(),
     );
-    expect([...IDS].sort()).toEqual([...Object.keys(FIGURES), ...WEAPON_NAMES, 'kid-weapon', 'kid-miaodao', 'kid-spear', 'seal', 'scroll', 'crest', 'others'].sort());
+    expect([...IDS].sort()).toEqual([...Object.keys(FIGURES), ...WEAPON_NAMES, 'kid-weapon', 'kid-miaodao', 'kid-spear', 'seal', 'scroll', 'crest', 'others', 'toddlers'].sort());
   });
 
   it('兵器名單與入庫的 .geo 檔一致（不 import weapons.ts）', () => {
@@ -109,6 +109,15 @@ describe('SHAPES 配方', () => {
     const xs = recipe.parts.map((p) => p.x);
     expect([...xs].sort((a, b) => a - b)).toEqual(xs);
     expect(new Set(xs).size).toBe(4);
+  });
+
+  it('toddlers＝三個既有的兒童人形一起練（沒有新美術），由左到右排開、大小一致', () => {
+    const recipe = SHAPES.toddlers!;
+    if (recipe.kind !== 'compose') throw new Error('toddlers 必須是 compose');
+    expect(recipe.parts.map((p) => p.figure)).toEqual(['kid-defense-a', 'kid-wushu', 'kid-defense-b']);
+    expect(new Set(recipe.parts.map((p) => p.scale)).size).toBe(1);
+    const xs = recipe.parts.map((p) => p.x);
+    expect([...xs].sort((a, b) => a - b)).toEqual(xs);
   });
 });
 
@@ -142,11 +151,11 @@ describe('buildAllShapes：第一次建置', () => {
     }
   });
 
-  it('種類合法：人形與 others 只有 0–99，持械形體是人形（0–99）加兵器（100–104），seal 全是 SEAL，scroll 只有 BAMBOO／DARK，crest 全是 CREST', () => {
+  it('種類合法：人形與合成形體（others、toddlers）只有 0–99，持械形體是人形（0–99）加兵器（100–104），seal 全是 SEAL，scroll 只有 BAMBOO／DARK，crest 全是 CREST', () => {
     for (const id of IDS) {
       const s = decode(OUT, id);
       const kinds = new Set(s.kinds);
-      if (id in FIGURES || id === 'others') expect(Math.max(...kinds), id).toBeLessThanOrEqual(99);
+      if (id in FIGURES || SHAPES[id]!.kind === 'compose') expect(Math.max(...kinds), id).toBeLessThanOrEqual(99);
       else if (id === 'seal') expect([...kinds]).toEqual([KIND.SEAL]);
       else if (id === 'scroll') expect([...kinds].sort()).toEqual([KIND.DARK, KIND.BAMBOO].sort());
       else if (id === 'crest') expect([...kinds]).toEqual([KIND.CREST]);
@@ -175,7 +184,7 @@ describe('buildAllShapes：第一次建置', () => {
     expect(existsSync(join(OUT, '.staging'))).toBe(false);
   });
 
-  it('全部 .bin 合計 ≤ 2.3 MB（十九個，每個 114 728 B；使用者每頁只下載用到的幾個，整頁預算由 budget.spec 守住）', () => {
+  it('全部 .bin 合計 ≤ 2.3 MB（二十一個，每個 114 728 B；使用者每頁只下載用到的幾個，整頁預算由 budget.spec 守住）', () => {
     const total = IDS.reduce((sum, id) => sum + statSync(join(OUT, `${id}.bin`)).size, 0);
     expect(total).toBeLessThanOrEqual(2.3 * 1024 * 1024);
   });
@@ -227,6 +236,28 @@ describe('buildAllShapes：第一次建置', () => {
       expect(weapon.length / s.count, `${id} 兵器點占比`).toBeCloseTo(def.spec.weaponShare, 2);
       expect(height(s), `${id} 世界身高（含兵器，人加兵器的外框高）`).toBeGreaterThan(1.2);
       expect(height(s)).toBeLessThan(2.8);
+    }
+  });
+});
+
+describe('toddlers（幼兒武術：三個小小孩）', () => {
+  it('依配方中線分組量到三個人形，腳底都在 y = 0，互不相交；三個各占三分之一', () => {
+    const recipe = SHAPES.toddlers!;
+    if (recipe.kind !== 'compose') throw new Error('toddlers 必須是 compose');
+    const s = decode(OUT, 'toddlers');
+    const centers = recipe.parts.map((p) => p.x);
+    const boxes = measureFigures(s, centers);
+    expect(boxes).toHaveLength(3);
+    for (let k = 0; k < 2; k++) expect(boxes[k + 1]!.minX - boxes[k]!.maxX, `第 ${k} 與 ${k + 1} 個之間`).toBeGreaterThan(0.1);
+    const counts = [0, 0, 0];
+    for (let i = 0; i < s.count; i++) {
+      const k = figureIndexOf(s.positions[i * 3]!, centers);
+      expect(k, '每一點都分到自己的人形（交錯排列：第 i 點屬於第 i % 3 個）').toBe(i % 3);
+      counts[k]!++;
+    }
+    for (const [k, box] of boxes.entries()) {
+      expect(box.minY, `第 ${k} 個的腳底`).toBeCloseTo(0, 1);
+      expect(Math.abs(counts[k]! / s.count - 1 / 3)).toBeLessThan(0.01);
     }
   });
 });

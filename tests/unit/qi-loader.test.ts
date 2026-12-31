@@ -198,27 +198,28 @@ describe('prefetchPlan（目前＋前後各 2 個 beat）', () => {
     expect(prefetchPlan(5, 'kid', true)).toEqual(['land', 'lift']);
   });
 
-  it('beat 0（視窗 beat 0–2）：恰為 land、dingzhou、guard', () => {
-    expect([...prefetchPlan(0, 'adult', false)].sort()).toEqual(['dingzhou', 'guard', 'land']);
+  it('beat 0（視窗 beat 0–2）：大人是 land、dingzhou（幼兒那一格是保險值），小孩是 land、toddlers、kid-wushu', () => {
+    expect([...prefetchPlan(0, 'adult', false)].sort()).toEqual(['dingzhou', 'land']);
+    expect([...prefetchPlan(0, 'kid', false)].sort()).toEqual(['kid-wushu', 'land', 'toddlers']);
   });
 
-  it('beat 9、小孩（視窗 beat 7–10）：含 others、salute、scroll、crest，不含 flow（flow 只給入館閘門，沒有形體檔）', () => {
-    const plan = prefetchPlan(9, 'kid', false);
+  it('beat 10、小孩（視窗 beat 8–11）：含 others、salute、scroll、crest，不含 flow（flow 只給入館閘門，沒有形體檔）', () => {
+    const plan = prefetchPlan(10, 'kid', false);
     expect([...plan].sort()).toEqual(['crest', 'others', 'salute', 'scroll']);
     expect(plan).not.toContain('flow');
   });
 
-  it('beat 1、小孩（視窗 beat 0–3）：含 land、kid-wushu、kid-defense-a、kid-defense-b', () => {
-    expect([...prefetchPlan(1, 'kid', false)].sort()).toEqual(['kid-defense-a', 'kid-defense-b', 'kid-wushu', 'land']);
+  it('beat 2、小孩（視窗 beat 0–4）：含 land、toddlers、kid-wushu、kid-defense-a、kid-defense-b', () => {
+    expect([...prefetchPlan(2, 'kid', false)].sort()).toEqual(['kid-defense-a', 'kid-defense-b', 'kid-wushu', 'land', 'toddlers']);
   });
 
-  it('中段（beat 5、大人）：視窗 beat 3–7，去重（大人沒有 combat-b，那一格延續護架）', () => {
-    expect([...prefetchPlan(5, 'adult', false)].sort()).toEqual(['guard', 'jian', 'miaodao', 'others', 'spear']);
+  it('中段（beat 6、大人）：視窗 beat 4–8，去重（大人沒有 combat-b，那一格延續護架）', () => {
+    expect([...prefetchPlan(6, 'adult', false)].sort()).toEqual(['guard', 'jian', 'miaodao', 'others', 'spear']);
   });
 
   it('目前這一格排最前面（先載最近的）', () => {
-    expect(prefetchPlan(1, 'adult', false)[0]).toBe('dingzhou');
-    expect(prefetchPlan(9, 'adult', false)[0]).toBe('scroll'); // beat 9（課表）是竹簡
+    expect(prefetchPlan(2, 'adult', false)[0]).toBe('dingzhou');
+    expect(prefetchPlan(10, 'adult', false)[0]).toBe('scroll'); // beat 10（課表）是竹簡
   });
 
   it('beatIndex 超出範圍時夾到 0..最後一個 beat（不丟錯）', () => {

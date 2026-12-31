@@ -119,6 +119,25 @@ describe('buildHomeModel：steps', () => {
   });
 });
 
+describe('buildHomeModel：幼兒武術（業主 2026-12：首頁小孩版的順序是幼兒武術 → 兒童武術 → 防身格鬥 → 防身兵器）', () => {
+  const toddler = course('toddler', 'kid', 'other', { order: 23, coaches: [{ id: 'monkey' }] });
+
+  it('排在最前面、只有小孩；後面三步的順序不變', () => {
+    const { steps } = buildHomeModel([...ALL, toddler], COACHES);
+    expect(steps.map((s) => s.category)).toEqual(['toddler', 'fist', 'combat', 'weapon']);
+    expect(steps[0]).toEqual({ category: 'toddler', beats: ['toddler'], kid: toddler });
+    expect(steps.map((s) => s.kid?.id)).toEqual(['toddler', 'kids-martial-arts', 'kids-self-defense', 'kids-weapons']);
+    expect(steps.map((s) => s.adult?.id)).toEqual([undefined, 'bajiquan', 'sanshou', 'chinese-weapons']);
+  });
+
+  it('有多門時取 order 最小且已發布的；都沒發布就沒有這一步（RF4）', () => {
+    const more = [...ALL, toddler, course('later', 'kid', 'other', { order: 30 })];
+    expect(buildHomeModel(more, COACHES).steps[0]?.kid?.id).toBe('toddler');
+    // ALL 裡的 youth-combat（小孩、其他）未發布
+    expect(buildHomeModel(ALL, COACHES).steps.map((s) => s.category)).toEqual(['fist', 'combat', 'weapon']);
+  });
+});
+
 describe('buildHomeModel：others', () => {
   it('只含已發布且 category 為 other 的課，依 order 排', () => {
     const { others } = buildHomeModel(ALL, COACHES);
@@ -133,11 +152,9 @@ describe('buildHomeModel：others', () => {
     expect(others).toEqual([]);
   });
 
-  it('只給單一對象的「其他」課（例如小孩的幼兒武術）不進 others，與課程總覽一致（放在該對象的卡片裡）', () => {
-    const { others, steps } = buildHomeModel([...ALL, course('toddler', 'kid', 'other', { order: 23 })], COACHES);
-    expect(ids(others)).toEqual(['bjj', 'core-yoga']);
-    expect(steps.map((s) => s.kid?.id)).not.toContain('toddler');
-  });
+  it('只給單一對象的「其他」課（例如小孩的幼兒武術）不進 others（它是小孩版課程段的第一步）', () => {
+    const { others } = buildHomeModel([...ALL, course('toddler', 'kid', 'other', { order: 23 })], COACHES);
+    expect(ids(others)).toEqual(['bjj', 'core-yoga']);  });
 
   it('主分類的課不會混進 others', () => {
     const { others } = buildHomeModel(ALL, COACHES);
@@ -160,11 +177,11 @@ describe('buildHomeModel：coaches', () => {
     expect(byId.owen).toEqual(['課-bjj']);
   });
 
-  it('teaches 只列首頁上有出現的課：只放在課程總覽小孩卡片的幼兒武術不列（首頁版面不變；教練頁仍列全部）', () => {
+  it('teaches 只列首頁上有出現的課：幼兒武術列入，沒上首頁的第二門小孩「其他」課不列（教練頁仍列全部）', () => {
     const toddler = course('toddler', 'kid', 'other', { order: 23, coaches: [{ id: 'monkey' }] });
-    const { coaches } = buildHomeModel([...ALL, toddler], COACHES);
+    const { coaches } = buildHomeModel([...ALL, toddler, course('later', 'kid', 'other', { order: 30, coaches: [{ id: 'monkey' }] })], COACHES);
     const byId = Object.fromEntries(coaches.map((c) => [c.id, c.teaches]));
-    expect(byId.monkey).toEqual(['課-kids-weapons', '課-kids-martial-arts', '課-kids-self-defense']);
+    expect(byId.monkey).toEqual(['課-kids-weapons', '課-kids-martial-arts', '課-kids-self-defense', '課-toddler']);
   });
 
   it('未發布的課不算進 teaches；教練只教未發布的課時 teaches 為空', () => {
