@@ -1,9 +1,10 @@
 name: Deploy to GitHub Pages
 
-# 只在 master 觸發：推到 master 就等於上線。
+# 推到 master 就等於上線；換自訂網域後可在 Actions 頁手動執行一次（Run workflow，選 master）。
 on:
   push:
     branches: [master]
+  workflow_dispatch:
 
 permissions:
   contents: read

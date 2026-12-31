@@ -87,6 +87,7 @@ describe('deploy.yml 的部署網址', () => {
 
   it('建置前先用 configure-pages 讀 Pages 設定，並把 origin 與 base_path 交給建置', () => {
     expect(workflow).toMatch(/- id: pages\n\s+uses: actions\/configure-pages@v\d+/);
+    expect(workflow).toMatch(/^ {2}workflow_dispatch:$/m);
     expect(workflow.indexOf('actions/configure-pages')).toBeLessThan(workflow.indexOf('npm run build'));
     expect(workflow).toContain('PAGES_HOST: ${{ steps.pages.outputs.host }}');
     expect(workflow).toContain('SITE_URL="https://$PAGES_HOST" npm run build');
