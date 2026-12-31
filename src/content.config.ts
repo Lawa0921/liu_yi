@@ -38,7 +38,7 @@ const courses = defineCollection({
           height: z.number().int().positive(),
           /** 課程內頁首屏影片格一開始顯示的封面（填滿 4:3 格，裁切置中）；點了才換成影片。沒給就用該課分類的字牌。 */
           cover: image().optional(),
-          /** 影片放上網站的時間（ISO 8601，含時區）與長度（秒，四捨五入）；給搜尋引擎的影片資料用。 */
+          /** 影片放上網站的時間（ISO 8601，含時區）與長度（秒，四捨五入）；給搜尋引擎的影片資料用。換影片時兩個都要跟著改。 */
           uploadedAt: z.iso.datetime({ offset: true }),
           durationSeconds: z.number().int().positive(),
         })

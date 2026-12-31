@@ -16,7 +16,7 @@ video:
   poster: ../../assets/images/video/kids-self-defense-poster.jpg
   width: 1280
   height: 720
-  uploadedAt: '2026-11-19T22:13:24+08:00'
+  uploadedAt: '2026-12-31T15:03:36+08:00'
   durationSeconds: 39
 coaches: [monkey]
 published: true

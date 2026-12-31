@@ -65,7 +65,7 @@ describe('結構化資料', () => {
       name: '兒童武術',
       description: '以套路為主。',
       url: `${HOME}courses/x/`,
-      provider: { '@type': 'SportsActivityLocation', '@id': `${HOME}#studio`, name: SITE.name, url: HOME },
+      provider: { '@type': 'Organization', '@id': `${HOME}#studio`, name: SITE.name, url: HOME },
     });
   });
 

@@ -68,7 +68,8 @@ export function courseLd({ home, url, name, description }: { home: string; url: 
     name,
     description,
     url,
-    provider: { '@type': 'SportsActivityLocation', '@id': studioId(home), name: SITE.name, url: home },
+    // 用 Organization：店家類型（LocalBusiness）必須附地址，完整的店家資料只放首頁與場地頁，這裡以 @id 指過去。
+    provider: { '@type': 'Organization', '@id': studioId(home), name: SITE.name, url: home },
   };
 }
 
