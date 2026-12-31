@@ -16,8 +16,9 @@ import Weapon from '../../components/ornament/Weapon.astro';
 import { coachesOfCourse, getPublishedCoaches, getPublishedCourses, type Course } from '../../lib/content';
 import { AUDIENCE_LABEL, CATEGORY_GLYPH, CATEGORY_LABEL, pagePhotos } from '../../lib/courses';
 import { sceneForCourse } from '../../lib/scene/config';
+import { courseDescription, courseLd, coursePageTitle, videoLd } from '../../lib/seo';
 import { BOOKING_ANCHOR, BOOKING_LABEL } from '../../lib/site';
-import { url } from '../../lib/url';
+import { absoluteUrl, url } from '../../lib/url';
 import { heroCover } from '../../lib/video';
 
 export async function getStaticPaths() {
@@ -39,12 +40,40 @@ const shownPhotos = pagePhotos(photos);
 const poster = video ? await getImage({ src: video.poster, width: Math.min(video.width, 1280), format: 'webp' }) : undefined;
 const cover = heroCover(video);
 
+const description = courseDescription(course.data, coaches.map((coach) => coach.data));
+const pageUrl = absoluteUrl(`/courses/${course.id}/`, Astro.site);
+// 影片縮圖固定輸出 JPEG（和 OG 圖同理，不假設對方吃 WebP）。
+const videoThumb = video ? await getImage({ src: video.poster, width: Math.min(video.width, 1280), format: 'jpeg' }) : undefined;
+const jsonLd = [
+  courseLd({ home: absoluteUrl('/', Astro.site), url: pageUrl, name: title, description: summary }),
+  ...(video && videoThumb
+    ? [
+        videoLd({
+          name: `${title}課程影片`,
+          description,
+          thumbnailUrl: new URL(videoThumb.src, Astro.site).href,
+          contentUrl: absoluteUrl(video.src, Astro.site),
+          uploadedAt: video.uploadedAt,
+          durationSeconds: video.durationSeconds,
+        }),
+      ]
+    : []),
+];
+
 // 子項名稱 → 對應的兵器（只有這三種有；其他名稱就不畫）。
 // 每個子項是一件可轉動的 3D 兵器（設計文件 §15.2-4；src/scripts/weapons3d.ts），線稿是沒有 WebGL／沒有 JS 時的退路。
 const WEAPON_KIND: Record<string, 'jian' | 'miaodao' | 'spear'> = { 中國劍: 'jian', 苗刀: 'miaodao', 大槍: 'spear' };
 ---
 
-<BaseLayout title={title} description={`${title}：${summary}`} ogImage={photos[0]?.src} ogType="article" scene={{ kind: 'course', spec: sceneForCourse({ id: course.id, category, audience }) }}>
+<BaseLayout
+  title={coursePageTitle(course.data)}
+  description={description}
+  ogImage={photos[0]?.src}
+  ogType="article"
+  breadcrumbs={[{ name: '課程', path: '/courses/' }, { name: title, path: `/courses/${course.id}/` }]}
+  jsonLd={jsonLd}
+  scene={{ kind: 'course', spec: sceneForCourse({ id: course.id, category, audience }) }}
+>
   <article class="course">
     <header class="course-head">
       <div class="course-head__text">

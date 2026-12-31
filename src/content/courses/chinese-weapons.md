@@ -10,6 +10,8 @@ video:
   poster: ../../assets/images/video/chinese-weapons-poster.jpg
   width: 1280
   height: 720
+  uploadedAt: '2026-11-19T22:13:24+08:00'
+  durationSeconds: 32
 coaches: [chan]
 subItems:
   - name: 中國劍

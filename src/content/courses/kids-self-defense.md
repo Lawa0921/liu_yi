@@ -1,5 +1,6 @@
 ---
 title: 防身格鬥
+searchName: 兒童防身格鬥
 audience: kid
 category: combat
 summary: 給孩子的散打課。
@@ -15,6 +16,8 @@ video:
   poster: ../../assets/images/video/kids-self-defense-poster.jpg
   width: 1280
   height: 720
+  uploadedAt: '2026-12-31T15:03:36+08:00'
+  durationSeconds: 39
 coaches: [monkey]
 published: true
 order: 6

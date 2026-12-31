@@ -6,7 +6,9 @@ export const SITE = {
   name: '六藝武術工作室',
   shortName: '六藝武術',
   tagline: '傳承武術精神',
-  description: '六藝武術工作室：兵器、拳術、格鬥，大人與小孩的武術課程。',
+  /** 搜尋結果用的地區詞（頁面標題）；一般人搜尋寫「台北」，地址照官方寫「臺北」。 */
+  area: '台北大同區',
+  description: '六藝武術工作室在台北市大同區，捷運大橋頭站步行兩分鐘。兵器、拳術、格鬥，大人與小孩都有課，另有幼兒武術、巴西柔術與核心瑜珈。',
   lang: 'zh-Hant-TW',
   ogLocale: 'zh_TW',
   facebookUrl: 'https://www.facebook.com/ourLucal',
@@ -17,6 +19,8 @@ export const SITE = {
   /** LINE 搜尋用的 ID；粉專提醒「一定要加 @ 才找得到」。 */
   lineId: '@713oinxb',
   address: '103 臺北市大同區伊寧街43號2樓',
+  /** 同一個地址拆欄（結構化資料用）；要和 address 一致，tests/unit/seo.test.ts 會比對。 */
+  addressParts: { postalCode: '103', region: '臺北市', locality: '大同區', street: '伊寧街43號2樓' },
   transit: '捷運大橋頭站 1 號出口，步行兩分鐘',
   mapUrl: 'https://www.google.com/maps/search/?api=1&query=%E8%87%BA%E5%8C%97%E5%B8%82%E5%A4%A7%E5%90%8C%E5%8D%80%E4%BC%8A%E5%AF%A7%E8%A1%9743%E8%99%9F',
   email: 'samartialart@gmail.com',

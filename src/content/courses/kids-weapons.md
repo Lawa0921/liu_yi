@@ -1,5 +1,6 @@
 ---
 title: 防身兵器
+searchName: 兒童防身兵器
 audience: kid
 category: weapon
 summary: 中國劍、苗刀、大槍的入門。
@@ -19,6 +20,8 @@ video:
   poster: ../../assets/images/video/kids-weapons-poster.jpg
   width: 720
   height: 1280
+  uploadedAt: '2026-11-19T22:13:24+08:00'
+  durationSeconds: 36
 coaches: [monkey]
 subItems:
   - name: 中國劍

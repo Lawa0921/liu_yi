@@ -13,8 +13,9 @@ import Scene from '../components/Scene.astro';
 import type { SceneSpec } from '../lib/scene/config';
 import Frame from '../components/Frame.astro';
 import { AUDIENCE_STORAGE_KEY } from '../lib/audience';
+import { breadcrumbLd, serializeLd } from '../lib/seo';
 import { SITE } from '../lib/site';
-import { url } from '../lib/url';
+import { absoluteUrl, url } from '../lib/url';
 import logoLarge from '../assets/images/logo_large.jpg';
 import logoEmblem from '../assets/images/logo_transparent.png';
 
@@ -26,6 +27,10 @@ interface Props {
   ogImage?: ImageMetadata;
   ogType?: 'website' | 'article';
   noindex?: boolean;
+  /** 麵包屑（給搜尋引擎，不顯示）：首頁以下的每一層，最後一層是這一頁；path 不含 base。 */
+  breadcrumbs?: { name: string; path: string }[];
+  /** 這一頁另外要輸出的結構化資料（lib/seo.ts 產生）。 */
+  jsonLd?: object[];
   /** 只有首頁傳：<main> 標上 data-home，首頁專用的樣式與腳本以它為界。 */
   home?: boolean;
   /**
@@ -35,10 +40,14 @@ interface Props {
   scene?: { kind: string; spec: SceneSpec; swap?: string[] };
 }
 
-const { title, description = SITE.description, ogImage = logoLarge, ogType = 'website', noindex = false, home = false, scene } = Astro.props;
+const { title, description = SITE.description, ogImage = logoLarge, ogType = 'website', noindex = false, breadcrumbs = [], jsonLd = [], home = false, scene } = Astro.props;
 
-const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name}｜${SITE.tagline}`;
+const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name}｜${SITE.area}武術教室`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ldNodes = [
+  breadcrumbLd([{ name: '首頁', path: '/' }, ...breadcrumbs].map(({ name, path }) => ({ name, url: absoluteUrl(path, Astro.site) }))),
+  ...jsonLd,
+].filter((node) => node !== undefined);
 
 // 社群平台不一定吃 WebP／AVIF，OG 圖固定輸出 JPEG 1200×630。
 const og = await getImage({ src: ogImage, width: 1200, height: 630, fit: 'cover', format: 'jpeg' });
@@ -70,6 +79,7 @@ const twkaiCore = fontData['--font-twkai']?.[0]?.src[0];
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    {ldNodes.length > 0 && <script is:inline type="application/ld+json" set:html={serializeLd(ldNodes)} />}
 
     <meta name="theme-color" content="#0b0a09" />
     {/* 字型分核心與延伸兩份（astro.config.mjs）：只 preload 核心（fontData 第一筆），延伸檔由 unicode-range 決定要不要下載。 */}

@@ -1,5 +1,6 @@
 ---
 title: 八極專修
+searchName: 八極拳專修
 audience: adult
 category: fist
 summary: 八極拳的套路與應用。
@@ -12,6 +13,8 @@ video:
   poster: ../../assets/images/video/bajiquan-poster.jpg
   width: 720
   height: 720
+  uploadedAt: '2026-11-19T22:13:24+08:00'
+  durationSeconds: 36
 coaches: [chan]
 published: true
 order: 2

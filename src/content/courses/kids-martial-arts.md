@@ -13,6 +13,8 @@ video:
   poster: ../../assets/images/video/kids-martial-arts-poster.jpg
   width: 1280
   height: 720
+  uploadedAt: '2026-11-19T22:13:24+08:00'
+  durationSeconds: 34
 coaches: [monkey]
 published: true
 order: 5

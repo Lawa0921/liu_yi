@@ -1,15 +1,16 @@
 import { expect, test } from './fixtures';
+import type { Page } from '@playwright/test';
 import { basePath } from './helpers';
 
 const PAGES = [
-  { path: './', title: /六藝武術工作室/ },
-  { path: './courses/', title: /^課程/ },
-  { path: './courses/bajiquan/', title: /^八極專修/ },
-  { path: './courses/kids-self-defense/', title: /^防身格鬥/ },
-  { path: './coaches/', title: /^師資/ },
+  { path: './', title: /^六藝武術工作室｜台北大同區武術教室$/ },
+  { path: './courses/', title: /^台北大同區武術課程｜六藝武術工作室$/ },
+  { path: './courses/bajiquan/', title: /^台北大同區八極拳專修課程｜/ },
+  { path: './courses/kids-self-defense/', title: /^台北大同區兒童防身格鬥課程｜/ },
+  { path: './coaches/', title: /^武術教練師資｜/ },
   { path: './coaches/monkey/', title: /^猴子/ },
-  { path: './facility/', title: /^場地/ },
-  { path: './schedule/', title: /^課表/ },
+  { path: './facility/', title: /^場地與交通：台北大同區武術教室｜/ },
+  { path: './schedule/', title: /^台北大同區武術課程課表｜/ },
 ];
 
 for (const { path, title } of PAGES) {
@@ -48,4 +49,49 @@ test('每頁的 title 都不同', async ({ page }) => {
     titles.push(await page.title());
   }
   expect(new Set(titles).size).toBe(titles.length);
+});
+
+/** 頁面的結構化資料（一頁最多一份 JSON-LD）。 */
+async function graphOf(page: Page): Promise<Record<string, any>[]> {
+  const scripts = page.locator('script[type="application/ld+json"]');
+  await expect(scripts).toHaveCount(1);
+  return JSON.parse((await scripts.textContent())!)['@graph'];
+}
+const typesOf = (graph: Record<string, any>[]) => graph.map((node) => node['@type']);
+
+test('結構化資料：各頁的種類', async ({ page }) => {
+  for (const [path, types] of [
+    ['./', ['WebSite', 'SportsActivityLocation']],
+    ['./courses/', ['BreadcrumbList', 'ItemList']],
+    ['./courses/kids-martial-arts/', ['BreadcrumbList', 'Course', 'VideoObject']],
+    ['./courses/bjj/', ['BreadcrumbList', 'Course']],
+    ['./coaches/monkey/', ['BreadcrumbList']],
+    ['./facility/', ['BreadcrumbList', 'SportsActivityLocation']],
+    ['./schedule/', ['BreadcrumbList']],
+  ] as const) {
+    await page.goto(path);
+    expect(typesOf(await graphOf(page)), path).toEqual(types);
+  }
+});
+
+test('結構化資料：找不到頁面不輸出', async ({ page }) => {
+  await page.goto('./404.html');
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+});
+
+test('結構化資料：麵包屑、影片與圖片的網址都打得開，最後一層是本頁', async ({ page, request, baseURL }) => {
+  const base = basePath(baseURL);
+  await page.goto('./courses/kids-martial-arts/');
+  const graph = await graphOf(page);
+  const crumbs = graph[0]!.itemListElement;
+  expect(crumbs.map((c: any) => c.name)).toEqual(['首頁', '課程', '兒童武術']);
+  expect(crumbs.at(-1).item).toBe(await page.locator('link[rel="canonical"]').getAttribute('href'));
+  const video = graph[2]!;
+  await page.goto('./');
+  const studio = (await graphOf(page))[1]!;
+  for (const target of [...crumbs.map((c: any) => c.item), video.contentUrl, video.thumbnailUrl[0], studio.url, studio.image, studio.logo]) {
+    expect(target).toMatch(new RegExp(`^https://lawa0921\\.github\\.io${base}`));
+    const res = await request.get(new URL(baseURL!).origin + new URL(target).pathname);
+    expect(res.status(), target).toBe(200);
+  }
 });
