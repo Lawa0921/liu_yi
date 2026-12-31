@@ -11,6 +11,8 @@ const courses = defineCollection({
     z.object({
       /** 課程名稱（以業主的課程表為準） */
       title: z.string().min(1),
+      /** 搜尋用的課名，只用在頁面標題（<title>）：課名本身看不出是什麼課、或看不出是兒童課時才寫。頁面上顯示的仍是 title。 */
+      searchName: z.string().min(1).optional(),
       /** 對象：大人／小孩／不分 */
       audience: z.enum(['adult', 'kid', 'all']),
       /** 分類：兵器／拳術／格鬥／其他 */
@@ -36,6 +38,9 @@ const courses = defineCollection({
           height: z.number().int().positive(),
           /** 課程內頁首屏影片格一開始顯示的封面（填滿 4:3 格，裁切置中）；點了才換成影片。沒給就用該課分類的字牌。 */
           cover: image().optional(),
+          /** 影片放上網站的時間（ISO 8601，含時區）與長度（秒，四捨五入）；給搜尋引擎的影片資料用。 */
+          uploadedAt: z.iso.datetime({ offset: true }),
+          durationSeconds: z.number().int().positive(),
         })
         .optional(),
       /** 授課教練（coaches 集合的 id） */

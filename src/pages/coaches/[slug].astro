@@ -25,7 +25,8 @@ const courseNames = courses.map((course) => course.data.title).join('、');
 
 <BaseLayout
   title={`${name}｜${role}`}
-  description={courseNames ? `${name}（${role}），教授${courseNames}。` : `${name}（${role}）。`}
+  description={`${name}，台北市大同區六藝武術工作室${role}${courseNames ? `，教授${courseNames}` : ''}。`}
+  breadcrumbs={[{ name: '師資', path: '/coaches/' }, { name, path: `/coaches/${coach.id}/` }]}
   ogType="article"
   scene={{ kind: 'coach', spec: PAGE_SCENES.coach }}
 >

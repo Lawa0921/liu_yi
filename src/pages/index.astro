@@ -16,6 +16,9 @@ import Gate from '../components/home/Gate.astro';
 import Depth from '../components/home/Depth.astro';
 import { getPublishedCoaches, getPublishedCourses } from '../lib/content';
 import { buildHomeModel } from '../lib/home';
+import { websiteLd } from '../lib/seo';
+import { buildStudioLd } from '../lib/studio-ld';
+import { absoluteUrl } from '../lib/url';
 
 const { steps, others, coaches } = buildHomeModel(await getPublishedCourses(), await getPublishedCoaches());
 
@@ -29,7 +32,7 @@ const rail = [
 ];
 ---
 
-<BaseLayout home>
+<BaseLayout home jsonLd={[websiteLd(absoluteUrl('/', Astro.site)), await buildStudioLd(Astro.site)]}>
   {/* 光點畫布：固定在視窗、在所有內容底下；純裝飾，不可聚焦、不進無障礙樹。 */}
   <canvas class="home-canvas" data-qi-canvas aria-hidden="true"></canvas>
   {/* 景深層（Task 27）：遠景與中景在光點後面、前景簷角在光點前面（文字之下）；DOM 順序在畫布之後，前景才疊在畫布上。 */}

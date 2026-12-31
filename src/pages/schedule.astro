@@ -10,7 +10,13 @@ import { PAGE_SCENES } from '../lib/scene/config';
 import { BOOKING_ANCHOR, SITE } from '../lib/site';
 ---
 
-<BaseLayout title="課表" description="六藝武術工作室的常態班課表。" ogImage={schedule} scene={{ kind: 'schedule', spec: PAGE_SCENES.schedule }}>
+<BaseLayout
+  title={`${SITE.area}武術課程課表`}
+  description="六藝武術工作室的常態班課表與最新異動。地點在台北市大同區，捷運大橋頭站步行兩分鐘；想確認時段或預約體驗，可用 LINE 詢問。"
+  ogImage={schedule}
+  breadcrumbs={[{ name: '課表', path: '/schedule/' }]}
+  scene={{ kind: 'schedule', spec: PAGE_SCENES.schedule }}
+>
   <section class="section section--flush-top" aria-labelledby="page-title">
     <div class="container">
       <div class="page-head">

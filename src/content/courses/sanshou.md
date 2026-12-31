@@ -12,6 +12,8 @@ video:
   poster: ../../assets/images/video/sanshou-poster.jpg
   width: 1280
   height: 720
+  uploadedAt: '2026-11-19T22:13:24+08:00'
+  durationSeconds: 30
 coaches: [chan]
 published: true
 order: 3

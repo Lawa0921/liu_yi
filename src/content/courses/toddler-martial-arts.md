@@ -12,6 +12,8 @@ video:
   width: 1280
   height: 720
   cover: ../../assets/images/toddler_training_1.jpg
+  uploadedAt: '2026-11-22T18:01:54+08:00'
+  durationSeconds: 33
 coaches: [monkey]
 published: true
 order: 23

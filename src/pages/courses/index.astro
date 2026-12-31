@@ -9,7 +9,9 @@ import { getPublishedCourses } from '../../lib/content';
 import { otherCourses } from '../../lib/courses';
 import { Image } from 'astro:assets';
 import { PAGE_SCENES, sceneForCourse } from '../../lib/scene/config';
-import { BOOKING_ANCHOR } from '../../lib/site';
+import { courseListLd } from '../../lib/seo';
+import { BOOKING_ANCHOR, SITE } from '../../lib/site';
+import { absoluteUrl } from '../../lib/url';
 import lecture1 from '../../assets/images/outreach_lecture_1.jpg';
 import lecture3 from '../../assets/images/outreach_lecture_3.jpg';
 
@@ -28,7 +30,13 @@ const scene = {
 };
 ---
 
-<BaseLayout title="課程" description="六藝武術工作室的課程：大人與小孩各有兵器、拳術、格鬥三門課，另有巴西柔術與核心瑜珈。" scene={scene}>
+<BaseLayout
+  title={`${SITE.area}武術課程`}
+  description="六藝武術工作室的課程：大人與小孩各有兵器、拳術、格鬥三門課，另有幼兒武術、巴西柔術與核心瑜珈。地點在台北市大同區，捷運大橋頭站步行兩分鐘。"
+  breadcrumbs={[{ name: '課程', path: '/courses/' }]}
+  jsonLd={[courseListLd(courses.map((course) => absoluteUrl(`/courses/${course.id}/`, Astro.site)))]}
+  scene={scene}
+>
   <section class="section section--flush-top" aria-labelledby="page-title">
     <div class="container">
       <div class="page-head">

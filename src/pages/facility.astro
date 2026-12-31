@@ -8,6 +8,7 @@ import interior2 from '../assets/images/facility-interior-2.jpg';
 import kettlebell from '../assets/images/facility_kettlebell.jpg';
 import { PAGE_SCENES } from '../lib/scene/config';
 import { BOOKING_ANCHOR, SITE } from '../lib/site';
+import { buildStudioLd } from '../lib/studio-ld';
 
 const photos = [
   { src: interior1, alt: '訓練場地全景：鋪滿地墊的教室，一側是整面鏡牆，天花板有成排的燈' },
@@ -16,7 +17,14 @@ const photos = [
 ];
 ---
 
-<BaseLayout title="場地" description="六藝武術工作室的訓練場地：寬敞明亮，配備鏡面牆與地墊。" ogImage={interior1} scene={{ kind: 'facility', spec: PAGE_SCENES.facility }}>
+<BaseLayout
+  title={`場地與交通：${SITE.area}武術教室`}
+  description={`六藝武術工作室的訓練場地：寬敞明亮，配備鏡面牆與地墊。地址：${SITE.address}，${SITE.transit}。`}
+  ogImage={interior1}
+  breadcrumbs={[{ name: '場地', path: '/facility/' }]}
+  jsonLd={[await buildStudioLd(Astro.site)]}
+  scene={{ kind: 'facility', spec: PAGE_SCENES.facility }}
+>
   <section class="section section--flush-top" aria-labelledby="page-title">
     <div class="container">
       <div class="page-head">
