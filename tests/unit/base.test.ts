@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { joinBase, normalizeBase } from '../../src/lib/base';
 import { resolveDeployTarget } from '../../deploy-target.mjs';
@@ -77,5 +78,24 @@ describe('resolveDeployTarget', () => {
       base: '/liu_yi',
       outDir: './dist',
     });
+  });
+});
+
+// 部署用的網址跟著 GitHub Pages 目前的設定走：綁了自訂網域就用根路徑，沒綁就是 /liu_yi。
+describe('deploy.yml 的部署網址', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+
+  it('建置前先用 configure-pages 讀 Pages 設定，並把 origin 與 base_path 交給建置', () => {
+    expect(workflow).toMatch(/- id: pages\n\s+uses: actions\/configure-pages@v\d+/);
+    expect(workflow).toMatch(/^ {2}workflow_dispatch:$/m);
+    expect(workflow.indexOf('actions/configure-pages')).toBeLessThan(workflow.indexOf('npm run build'));
+    expect(workflow).toContain('PAGES_HOST: ${{ steps.pages.outputs.host }}');
+    expect(workflow).toContain('SITE_URL="https://$PAGES_HOST" npm run build');
+  });
+
+  it('自訂網域的 base_path 是空字串，要補成 /，否則會退回預設的 /liu_yi', () => {
+    expect(workflow).toContain("BASE_PATH: ${{ steps.pages.outputs.base_path || '/' }}");
+    expect(resolveDeployTarget({ SITE_URL: 'https://example.com', BASE_PATH: '' }).base).toBe('/liu_yi');
+    expect(resolveDeployTarget({ SITE_URL: 'https://example.com', BASE_PATH: '/' }).base).toBe('/');
   });
 });

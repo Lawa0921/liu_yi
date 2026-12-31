@@ -1,9 +1,10 @@
 name: Deploy to GitHub Pages
 
-# 只在 master 觸發：推到 master 就等於上線。
+# 推到 master 就等於上線；換自訂網域後可在 Actions 頁手動執行一次（Run workflow，選 master）。
 on:
   push:
     branches: [master]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,9 +27,15 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
-      # site／base 的預設值在 deploy-target.mjs（https://lawa0921.github.io + /liu_yi）。
-      # 換自訂網域時在這裡加 env：SITE_URL、BASE_PATH。
-      - run: npm run build
+      # 網址跟著 GitHub Pages 目前的設定走（Settings → Pages → Custom domain）：
+      # 沒綁自訂網域是 https://lawa0921.github.io + /liu_yi；綁了就是該網域 + 根路徑。換網域後要重跑一次這個 workflow。
+      - id: pages
+        uses: actions/configure-pages@v6
+      # 一律用 https（HTTPS 憑證核發前 Pages 回報的 origin 是 http）；自訂網域的 base_path 是空字串，補成 /。
+      - run: SITE_URL="https://$PAGES_HOST" npm run build
+        env:
+          PAGES_HOST: ${{ steps.pages.outputs.host }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path || '/' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
