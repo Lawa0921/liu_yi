@@ -139,7 +139,8 @@ npm run preview      # 預覽 dist/
 
 站台網址與 base 的預設值只寫在 `deploy-target.mjs`（`https://lawa0921.github.io` 與 `/liu_yi`）。
 
-- 永久更換（例如換自訂網域）：改 `deploy-target.mjs` 的 `DEFAULT_SITE`、`DEFAULT_BASE`。
+- 正式站換自訂網域：不用改程式。先設好 DNS，在 GitHub 的 Settings → Pages → Custom domain 填網域，再重跑一次 `Deploy to GitHub Pages`；`deploy.yml` 會用 `actions/configure-pages` 讀到新網域並改用根路徑。重跑完成前，新網域上的樣式與圖片會是壞的。主機名不能有底線（用 `liu-yi`，不能用 `liu_yi`）。
+- 本機與測試的預設值：`deploy-target.mjs` 的 `DEFAULT_SITE`、`DEFAULT_BASE`（換網域不必動，e2e 靠它測子路徑）。
 - 單次建置覆寫：用環境變數 `SITE_URL`、`BASE_PATH`（`OUT_DIR` 可改輸出資料夾）。
   `npm run build:root` 就是 `BASE_PATH=/ OUT_DIR=dist-root` 的建置。
 - `npm run build:harness`（`QI_HARNESS=1 OUT_DIR=dist-harness`）多出引擎測試專用頁 `/__test/qi-harness/`，只給 e2e 的 `engine` project 用，不得部署。
