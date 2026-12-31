@@ -18,6 +18,7 @@ video:
 coaches: [monkey]
 published: true
 order: 6
+# 課程簡介影片業主 2026-12 換新版（雲端「格鬥班日常01.mp4」，原檔 1080p，壓成 720p H.264）；poster 取自 8.3 秒。
 needsOwnerCopy: false
 ---
 
