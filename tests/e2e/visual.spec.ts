@@ -845,7 +845,7 @@ const hiddenRendered = (page: Page): Promise<string[]> =>
     return hidden;
   });
 
-/** 目前顯示的那組面板裡，該對象的每一段（BEATS_FOR：大人沒有格鬥第二段）的靜態圖都可見、已載入；回傳每段一張視窗截圖（拼接圖用）。 */
+/** 目前顯示的那組面板裡，該對象的每一段（BEATS_FOR：大人沒有幼兒武術）的靜態圖都可見、已載入；回傳每段一張視窗截圖（拼接圖用）。 */
 async function checkStills(page: Page, audience: 'adult' | 'kid', device: Device): Promise<Buffer[]> {
   const shots: Buffer[] = [];
   for (const beat of BEATS_FOR[audience]) {

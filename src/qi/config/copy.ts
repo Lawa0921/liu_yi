@@ -12,11 +12,11 @@
  */
 import type { Audience, BeatId } from './poses';
 
-type CourseBeatId = Extract<BeatId, 'toddler' | 'fist' | 'combat-a' | 'combat-b' | 'weapon-a' | 'weapon-b' | 'weapon-c'>;
+type CourseBeatId = Extract<BeatId, 'toddler' | 'fist' | 'combat-a' | 'weapon-a' | 'weapon-b' | 'weapon-c'>;
 
 /**
  * 課程段各 beat 的序號：各對象自己從一路數下來，中間不跳號（頁面上看到的是一、二、三……）。
- * 大人的格鬥只有護架一段（業主 2026-11-20 刪掉直拳，沒有 combat-b），所以大人是一到五；小孩最前面多了幼兒武術（業主 2026-12），是一到七。
+ * 格鬥各只有一段（業主 2026-11-20 刪掉大人的直拳、2026-12-31 刪掉小孩的出拳），所以大人是一到五；小孩最前面多了幼兒武術（業主 2026-12），是一到六。
  */
 export const BEAT_NO: Record<Audience, Partial<Record<CourseBeatId, string>>> = {
   adult: {
@@ -30,10 +30,9 @@ export const BEAT_NO: Record<Audience, Partial<Record<CourseBeatId, string>>> = 
     toddler: '一',
     fist: '二',
     'combat-a': '三',
-    'combat-b': '四',
-    'weapon-a': '五',
-    'weapon-b': '六',
-    'weapon-c': '七',
+    'weapon-a': '四',
+    'weapon-b': '五',
+    'weapon-c': '六',
   },
 };
 
@@ -71,10 +70,10 @@ export const COPY: {
     toddlers: { no: '一', name: '一起練', lines: ['跟著教練，動動手、伸伸腿。'] },
     'kid-wushu': { no: '二', name: '起手', lines: ['雙拳護身，站穩再出手。'] },
     'kid-defense-a': { no: '三', name: '推掌', lines: ['一掌推出，守住自己的空間。'] },
-    'kid-defense-b': { no: '四', name: '出拳', lines: ['拳送出去，也要收得回來。'] },
-    'kid-weapon': { no: '五', name: '持劍', lines: ['雙手握穩，劍尖向前。'] },
-    'kid-miaodao': { no: '六', name: '持刀', lines: ['低弓步，雙手握刀向前指。'] },
-    'kid-spear': { no: '七', name: '持槍', lines: ['雙手持槍，穩穩向前扎。'] },
+    // 防身格鬥第二式（kid-defense-b）業主 2026-12-31 要求刪掉
+    'kid-weapon': { no: '四', name: '持劍', lines: ['雙手握穩，劍尖向前。'] },
+    'kid-miaodao': { no: '五', name: '持刀', lines: ['低弓步，雙手握刀向前指。'] },
+    'kid-spear': { no: '六', name: '持槍', lines: ['雙手持槍，穩穩向前扎。'] },
   },
 
   weapons: {

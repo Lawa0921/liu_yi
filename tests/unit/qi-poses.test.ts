@@ -45,13 +45,12 @@ const ALL_POSES: PoseId[] = [
 ];
 
 describe('BEATS', () => {
-  it('恰有 12 個，依序為開場、幼兒、拳、格鬥×2、兵器×3、其他、師資、課表、預約', () => {
+  it('恰有 11 個，依序為開場、幼兒、拳、格鬥、兵器×3、其他、師資、課表、預約', () => {
     expect(BEATS).toEqual([
       'opening',
       'toddler',
       'fist',
       'combat-a',
-      'combat-b',
       'weapon-a',
       'weapon-b',
       'weapon-c',
@@ -60,8 +59,8 @@ describe('BEATS', () => {
       'pricing',
       'booking',
     ]);
-    expect(BEATS).toHaveLength(12);
-    expect(new Set(BEATS).size).toBe(12);
+    expect(BEATS).toHaveLength(11);
+    expect(new Set(BEATS).size).toBe(11);
   });
 });
 
@@ -77,8 +76,6 @@ describe('POSE_BY_BEAT', () => {
       toddler: 'dingzhou',
       fist: 'dingzhou',
       'combat-a': 'guard',
-      // 大人沒有這一段（BEATS_FOR.adult 不含 combat-b，頁面上整段不顯示）；萬一被捲到也停在護架，不換姿勢、不炸開
-      'combat-b': 'guard',
       'weapon-a': 'jian',
       'weapon-b': 'miaodao',
       'weapon-c': 'spear',
@@ -91,13 +88,15 @@ describe('POSE_BY_BEAT', () => {
 
   it('大人格鬥（散手技擊）只剩一式：combat-a 護架（guard）；業主 2026-11-20 要求刪掉直拳，不再是八極的撐捶、貼山靠', () => {
     expect(poseFor('combat-a', 'adult')).toBe('guard');
-    expect(poseFor('combat-b', 'adult'), '大人沒有 combat-b；保險起見延續護架').toBe('guard');
     expect(Object.values(POSE_BY_BEAT.adult)).not.toContain('chengchui');
     expect(Object.values(POSE_BY_BEAT.adult)).not.toContain('kao');
     expect(Object.values(POSE_BY_BEAT.adult)).not.toContain('jab');
-    // 小孩的格鬥兩式不變
+  });
+
+  it('小孩格鬥（防身格鬥）也只有一式：推掌接著就是兵器；業主 2026-12-31 要求刪掉中間的出拳', () => {
     expect(poseFor('combat-a', 'kid')).toBe('kid-defense-a');
-    expect(poseFor('combat-b', 'kid')).toBe('kid-defense-b');
+    expect(BEATS[BEATS.indexOf('combat-a') + 1]).toBe('weapon-a');
+    expect(Object.values(POSE_BY_BEAT.kid)).not.toContain('kid-defense-b');
   });
 
   it('小孩：幼兒、拳、格鬥與兵器都是小孩姿勢，其餘同大人；幼兒段的姿勢是它獨有的（引擎用姿勢反查段落）', () => {
@@ -105,11 +104,10 @@ describe('POSE_BY_BEAT', () => {
     expect(Object.values(POSE_BY_BEAT.kid).filter((pose) => pose === 'toddlers')).toHaveLength(1);
     expect(POSE_BY_BEAT.kid.fist).toBe('kid-wushu');
     expect(POSE_BY_BEAT.kid['combat-a']).toBe('kid-defense-a');
-    expect(POSE_BY_BEAT.kid['combat-b']).toBe('kid-defense-b');
     expect(POSE_BY_BEAT.kid['weapon-a']).toBe('kid-weapon');
     expect(POSE_BY_BEAT.kid['weapon-b']).toBe('kid-miaodao');
     expect(POSE_BY_BEAT.kid['weapon-c']).toBe('kid-spear');
-    const swapped: BeatId[] = ['toddler', 'fist', 'combat-a', 'combat-b', 'weapon-a', 'weapon-b', 'weapon-c'];
+    const swapped: BeatId[] = ['toddler', 'fist', 'combat-a', 'weapon-a', 'weapon-b', 'weapon-c'];
     for (const beat of BEATS) {
       if (swapped.includes(beat)) continue;
       expect(POSE_BY_BEAT.kid[beat], beat).toBe(POSE_BY_BEAT.adult[beat]);
@@ -161,18 +159,16 @@ describe('poseFor', () => {
 });
 
 describe('各對象實際出現的 beat（BEATS_FOR、beatShownFor）', () => {
-  it('大人沒有 combat-b（業主 2026-11-20 只留護架）也沒有幼兒段（業主 2026-12）；小孩每一段都有', () => {
-    expect(BEATS_FOR.adult).toEqual(BEATS.filter((beat) => beat !== 'combat-b' && beat !== 'toddler'));
+  it('大人沒有幼兒段（業主 2026-12）；小孩每一段都有', () => {
+    expect(BEATS_FOR.adult).toEqual(BEATS.filter((beat) => beat !== 'toddler'));
     expect(BEATS_FOR.kid).toEqual(BEATS);
     expect(beatShownFor('toddler', 'adult')).toBe(false);
     expect(beatShownFor('toddler', 'kid')).toBe(true);
-    expect(beatShownFor('combat-b', 'adult')).toBe(false);
-    expect(beatShownFor('combat-b', 'kid')).toBe(true);
   });
 
   it('其餘 beat 兩個對象都有', () => {
     for (const beat of BEATS) {
-      if (beat === 'combat-b' || beat === 'toddler') continue;
+      if (beat === 'toddler') continue;
       for (const audience of AUDIENCES) expect(beatShownFor(beat, audience), `${audience}/${beat}`).toBe(true);
     }
   });

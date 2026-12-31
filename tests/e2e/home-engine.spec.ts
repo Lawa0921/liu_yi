@@ -13,9 +13,9 @@ const T0 = new Date('2026-01-01T08:00:00');
 const T1 = new Date('2026-01-01T09:00:00');
 const READY = { timeout: 30_000 };
 
-// 依 BEATS_FOR 的順序：大人沒有 toddler（幼兒武術）與 combat-b（業主 2026-11-20 刪掉直拳，大人的格鬥只有護架），小孩是全部 12 段
+// 依 BEATS_FOR 的順序：大人沒有 toddler（幼兒武術），小孩是全部 11 段（格鬥各只有一段：業主 2026-11-20 刪掉大人的直拳、2026-12-31 刪掉小孩的出拳）
 const ADULT_POSES = ['land', 'dingzhou', 'guard', 'jian', 'miaodao', 'spear', 'others', 'salute', 'scroll', 'crest'];
-const KID_POSES = ['land', 'toddlers', 'kid-wushu', 'kid-defense-a', 'kid-defense-b', 'kid-weapon', 'kid-miaodao', 'kid-spear', 'others', 'salute', 'scroll', 'crest'];
+const KID_POSES = ['land', 'toddlers', 'kid-wushu', 'kid-defense-a', 'kid-weapon', 'kid-miaodao', 'kid-spear', 'others', 'salute', 'scroll', 'crest'];
 
 type QiGlobal = { ready: boolean; frames: number; tier: string; mode: string; debug?: QiDebug };
 type W = { __qi: QiGlobal & { debug: QiDebug } };
@@ -218,7 +218,7 @@ test.describe('大人｜小孩切換（桌機 1440×900）', () => {
     await run(page, 1500);
     expect(await scatterOf(page)).toBeLessThanOrEqual(0.05);
 
-    // 每個 beat 都換成小孩的對應（小孩有全部 12 段，含幼兒武術與格鬥第二段 combat-b）
+    // 每個 beat 都換成小孩的對應（小孩有全部 11 段，含幼兒武術）
     expect(KID_POSES).toHaveLength(BEATS_FOR.kid.length);
     for (const [index, beat] of BEATS_FOR.kid.entries()) {
       await scrollToBeat(page, beat);
@@ -254,28 +254,6 @@ test.describe('大人｜小孩切換（桌機 1440×900）', () => {
     }
   });
 
-  test('大人沒有格鬥第二段：小孩停在 combat-b 時切到大人，畫面移回格鬥的護架（combat-a），不會跳到兵器；切回小孩仍在格鬥', async ({ page }) => {
-    await open(page, {
-      before: (p) => p.addInitScript(() => localStorage.setItem('liuyi:audience', 'kid')),
-    });
-    await scrollToBeat(page, 'combat-b');
-    await run(page, 1500);
-    await expect(html(page)).toHaveAttribute('data-qi-pose', 'kid-defense-b');
-
-    await page.locator('[data-audience-option="adult"]').click();
-    await expect(html(page)).toHaveAttribute('data-audience', 'adult');
-    await run(page, 200);
-    await expect(html(page)).toHaveAttribute('data-qi-beat', 'combat-a');
-    await expect(html(page)).toHaveAttribute('data-qi-pose', 'guard');
-    expect(Math.abs((await page.evaluate(() => window.scrollY)) - (await beatCenterY(page, 'combat-a'))), '護架那一段在視窗中央').toBeLessThanOrEqual(2);
-    await expect(page.locator('[data-beat="combat-b"]')).toBeHidden();
-
-    await page.locator('[data-audience-option="kid"]').click();
-    await run(page, 200);
-    await expect(html(page)).toHaveAttribute('data-qi-beat', 'combat-a');
-    await expect(html(page)).toHaveAttribute('data-qi-pose', 'kid-defense-a');
-  });
-
   test('大人沒有幼兒武術：小孩停在那一段時切到大人，畫面落到拳（課程段的第一段），不退回開場；切回小孩回到幼兒武術', async ({ page }) => {
     await open(page, {
       before: (p) => p.addInitScript(() => localStorage.setItem('liuyi:audience', 'kid')),
@@ -298,7 +276,7 @@ test.describe('大人｜小孩切換（桌機 1440×900）', () => {
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - (await beatCenterY(page, 'toddler'))), '幼兒段在視窗中央').toBeLessThanOrEqual(2);
   });
 
-  test('大人停在兵器第一段時切到小孩：上方多出幼兒武術與格鬥第二段，畫面仍停在兵器（捲動錨定），姿勢換成小孩持劍', async ({ page }) => {
+  test('大人停在兵器第一段時切到小孩：上方多出幼兒武術，畫面仍停在兵器（捲動錨定），姿勢換成小孩持劍', async ({ page }) => {
     await open(page);
     await scrollToBeat(page, 'weapon-a');
     await run(page, 1500);
@@ -325,7 +303,7 @@ test.describe('大人｜小孩切換（桌機 1440×900）', () => {
 
   test('有效 scatter 是 max(捲動, 切換)：切換剛按下時切換勝出，之後捲動的那份接手（不相加、不取代）', async ({ page }) => {
     await open(page);
-    // 用兵器段：切換後留在原段（課程段的第一段切換時會移到幼兒武術，格鬥之後又多一段）
+    // 用兵器段：切換後留在原段（課程段的第一段切換時會移到幼兒武術）
     // 焦點在邊界前 0.15 個視窗高：u = 1/6，捲動的 scatter = sin(π/6) = 0.5
     const y = (await boundaryY(page, 'weapon-a', 'weapon-b')) - Math.round(900 * 0.15);
     await scrollToY(page, y);

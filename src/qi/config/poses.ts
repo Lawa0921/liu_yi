@@ -9,7 +9,9 @@
  *   - `seal`：朱印（Task 25 起預約段改成光點館徽 `crest`，朱印縮成按鈕旁的小型靜態印章）；形體檔保留但沒有任何 beat 載入它。
  *   - `chengchui`、`kao`：八極的撐捶、貼山靠。大人格鬥段改成散手的 `guard`（護架）之後不再屬於任何 beat；
  *     姿勢與形體檔保留（剪影仍給「其他課程」的四小人形與課程子頁用，引擎測試也拿它們當一般姿勢）。
- *     散手原本還有第二式 `jab`（直拳），業主 2026-11-20 要求刪掉：大人的格鬥只剩護架一段（見 `BEAT_ONLY_FOR`）。
+ *     散手原本還有第二式 `jab`（直拳），業主 2026-11-20 要求刪掉：大人的格鬥只剩護架一段。
+ *   - `kid-defense-b`：小孩防身格鬥的第二式，業主 2026-12-31 要求從首頁刪掉，不再屬於任何 beat；
+ *     姿勢與形體檔保留（人形仍是幼兒武術三個小人形之一，引擎測試也拿它當一般姿勢）。
  *
  * 純資料與查表，不碰 three／DOM。
  */
@@ -21,7 +23,6 @@ export type BeatId =
   | 'toddler'
   | 'fist'
   | 'combat-a'
-  | 'combat-b'
   | 'weapon-a'
   | 'weapon-b'
   | 'weapon-c'
@@ -60,7 +61,6 @@ export const BEATS: readonly BeatId[] = [
   'toddler',
   'fist',
   'combat-a',
-  'combat-b',
   'weapon-a',
   'weapon-b',
   'weapon-c',
@@ -73,10 +73,9 @@ export const BEATS: readonly BeatId[] = [
 /**
  * 只屬於某一個對象的 beat：另一個對象的頁面上整段不顯示（`CourseBeat` 不輸出那個對象的面板，段落在該對象下 `display: none`，
  * 高度 0，捲動模型會跳過它；切換對象時若正停在這一段，`audience-anchor.ts` 把畫面移到課程段裡最近的一段）。
- * 業主 2026-11-20：大人「散手技擊」只留護架、刪掉直拳，所以 `combat-b` 只剩小孩（防身格鬥的出拳）。
  * 業主 2026-12：首頁小孩版的第一門課是幼兒武術（`toddler`），大人沒有這一段。
  */
-export const BEAT_ONLY_FOR: Partial<Record<BeatId, Audience>> = { toddler: 'kid', 'combat-b': 'kid' };
+export const BEAT_ONLY_FOR: Partial<Record<BeatId, Audience>> = { toddler: 'kid' };
 
 export function beatShownFor(beat: BeatId, audience: Audience): boolean {
   const only = BEAT_ONLY_FOR[beat];
@@ -91,8 +90,8 @@ export const BEATS_FOR: Record<Audience, readonly BeatId[]> = {
 
 /**
  * 小孩版的課程段（幼兒、拳、格鬥、兵器）都是小孩的姿勢；開場、其他課程、師資、課表、預約與大人版相同。
- * 大人沒有 `combat-b`（見 `BEAT_ONLY_FOR`）；表上仍要有值（型別是完整的 Record，預取也會查到），給 `guard`：
- * 萬一被捲到（例如樣式還沒套上），姿勢延續護架，不換形體也不炸開。`toddler` 同理，給下一段的 `dingzhou`。
+ * 大人沒有 `toddler`（見 `BEAT_ONLY_FOR`）；表上仍要有值（型別是完整的 Record，預取也會查到），給下一段的 `dingzhou`：
+ * 萬一被捲到（例如樣式還沒套上），接到下一段時不換形體也不炸開。
  */
 export const POSE_BY_BEAT: Record<Audience, Record<BeatId, PoseId>> = {
   adult: {
@@ -100,7 +99,6 @@ export const POSE_BY_BEAT: Record<Audience, Record<BeatId, PoseId>> = {
     toddler: 'dingzhou',
     fist: 'dingzhou',
     'combat-a': 'guard',
-    'combat-b': 'guard',
     'weapon-a': 'jian',
     'weapon-b': 'miaodao',
     'weapon-c': 'spear',
@@ -114,7 +112,6 @@ export const POSE_BY_BEAT: Record<Audience, Record<BeatId, PoseId>> = {
     toddler: 'toddlers',
     fist: 'kid-wushu',
     'combat-a': 'kid-defense-a',
-    'combat-b': 'kid-defense-b',
     'weapon-a': 'kid-weapon',
     'weapon-b': 'kid-miaodao',
     'weapon-c': 'kid-spear',
