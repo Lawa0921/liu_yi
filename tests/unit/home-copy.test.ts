@@ -70,9 +70,15 @@ describe('首頁文案的結構', () => {
   });
 
   it('小孩的每一式也有文案（備用，課程內文缺首句時用）', () => {
-    for (const key of ['toddlers', 'kid-wushu', 'kid-defense-a', 'kid-defense-b', 'kid-weapon', 'kid-miaodao', 'kid-spear']) {
+    for (const key of ['toddlers', 'kid-wushu', 'kid-defense-a', 'kid-weapon', 'kid-miaodao', 'kid-spear']) {
       expect(COPY.moves[key]?.lines[0], key).toBeTruthy();
     }
+  });
+
+  it('小孩的防身格鬥只剩推掌：業主 2026-12-31 要求刪掉出拳，文案也一起拿掉', () => {
+    expect(COPY.moves['kid-defense-a']!.name).toBe('推掌');
+    expect(COPY.moves['kid-defense-b']).toBeUndefined();
+    expect(ALL.filter((text) => text.includes('出拳'))).toEqual([]);
   });
 
   it('weapons 三件齊全，每件有一行', () => {
@@ -91,9 +97,9 @@ describe('首頁文案的結構', () => {
     expect(COPY.others.all).toBe('所有課程');
   });
 
-  it('序號是各對象自己一路數下來：大人五段（一到五，格鬥只有護架），小孩七段（一到七，幼兒武術在最前面），中間不跳號', () => {
+  it('序號是各對象自己一路數下來：大人五段（一到五，格鬥只有護架），小孩六段（一到六，幼兒武術在最前面），中間不跳號', () => {
     expect(BEAT_NO.adult).toEqual({ fist: '一', 'combat-a': '二', 'weapon-a': '三', 'weapon-b': '四', 'weapon-c': '五' });
-    expect(BEAT_NO.kid).toEqual({ toddler: '一', fist: '二', 'combat-a': '三', 'combat-b': '四', 'weapon-a': '五', 'weapon-b': '六', 'weapon-c': '七' });
+    expect(BEAT_NO.kid).toEqual({ toddler: '一', fist: '二', 'combat-a': '三', 'weapon-a': '四', 'weapon-b': '五', 'weapon-c': '六' });
     // 序號的鍵恰是該對象首頁實際出現的課程 beat
     for (const audience of ['adult', 'kid'] as const) {
       expect(Object.keys(BEAT_NO[audience]), audience).toEqual(BEATS_FOR[audience].filter((beat) => beat in BEAT_NO.kid));
@@ -106,7 +112,6 @@ describe('首頁文案的結構', () => {
     expect(COPY.moves.toddlers!.no).toBe(BEAT_NO.kid.toddler);
     expect(COPY.moves['kid-wushu']!.no).toBe(BEAT_NO.kid.fist);
     expect(COPY.moves['kid-defense-a']!.no).toBe(BEAT_NO.kid['combat-a']);
-    expect(COPY.moves['kid-defense-b']!.no).toBe(BEAT_NO.kid['combat-b']);
     expect(COPY.moves['kid-weapon']!.no).toBe(BEAT_NO.kid['weapon-a']);
     expect(COPY.moves['kid-miaodao']!.no).toBe(BEAT_NO.kid['weapon-b']);
     expect(COPY.moves['kid-spear']!.no).toBe(BEAT_NO.kid['weapon-c']);

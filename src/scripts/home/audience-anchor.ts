@@ -1,9 +1,8 @@
 // 切換「大人｜小孩」時的捲動定位。
 //
-// 有些 beat 只屬於某一個對象（poses.ts 的 BEAT_ONLY_FOR：業主 2026-11-20 刪掉大人的直拳，格鬥第二段只剩小孩；幼兒武術也只有小孩）。
-// 切到另一個對象時那一段整段收起（display: none，高度 0）；若畫面正停在那一段，視窗中央會落到下一段（兵器），等於被往後跳了一段。
-// 這裡在切換後把畫面移回往前最近、仍顯示的那一段的中央（格鬥的護架），讓使用者留在同一個分類。
-// 幼兒武術是課程段的第一段，往前只剩開場：改往後落到最近的一段（拳），留在課程段、切換鈕也還在畫面上。
+// 有些 beat 只屬於某一個對象（poses.ts 的 BEAT_ONLY_FOR：幼兒武術只有小孩）。
+// 切到另一個對象時那一段整段收起（display: none，高度 0）。幼兒武術是課程段的第一段，往前只剩開場：
+// 切換後把畫面移到往後最近、仍顯示的那一段（拳）的中央，留在課程段、切換鈕也還在畫面上。
 // 反過來，大人停在課程段的第一段（拳，切換鈕第一次出現的地方）切到小孩：小孩版的第一段是上方的幼兒武術，移到那裡，
 // 不然捲動錨定會停在兒童武術，使用者不會知道上面還有一段。
 // 其他情況（停在兩個對象都有的段落）不動：段落在畫面上方收起或出現時，瀏覽器的捲動錨定會讓目前這一段留在原處。
@@ -32,8 +31,7 @@ export function anchorScrollY(beats: readonly BeatRect[], was: BeatId | undefine
     const lead = was === 'fist' ? beats.find((beat) => beat.id === 'toddler' && beat.height > 0) : undefined;
     return lead && center(lead);
   }
-  const shown = (beat: BeatRect): boolean => beat.height > 0 && beat.id !== 'opening';
-  const target = beats.slice(0, at).reverse().find(shown) ?? beats.slice(at + 1).find(shown);
+  const target = beats.slice(at + 1).find((beat) => beat.height > 0);
   return target && center(target);
 }
 

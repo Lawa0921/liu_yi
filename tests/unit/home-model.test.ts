@@ -59,7 +59,7 @@ describe('buildHomeModel：steps', () => {
     expect(steps.map((s) => s.category)).toEqual(['fist', 'combat', 'weapon']);
     expect(steps.map((s) => s.beats)).toEqual([
       ['fist'],
-      ['combat-a', 'combat-b'],
+      ['combat-a'],
       ['weapon-a', 'weapon-b', 'weapon-c'],
     ]);
   });

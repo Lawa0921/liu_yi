@@ -335,7 +335,7 @@ for (const size of [
         await expect(page.locator('html')).toHaveClass(/qi-static/);
         await page.waitForTimeout(500);
         expectVisibleDepth(await measureDepth(page), '減少動態：開場（海報）');
-        // 大人的格鬥只有護架一段（combat-a；業主 2026-11-20 刪掉直拳，combat-b 只屬於小孩）
+        // 大人的格鬥只有護架一段（combat-a；業主 2026-11-20 刪掉直拳）
         await scrollToBeat(page, 'combat-a');
         await page.waitForTimeout(500);
         await expect(page.locator('[data-beat="combat-a"] .beat__still:visible')).toHaveCount(1);
@@ -446,7 +446,7 @@ const textBoxes = (page: Page): Promise<Box[]> =>
     return out;
   });
 
-/** 每一段都量（不只是有光點人形的那幾段）：前景是固定在視窗角落的，每一段停下來時都不得壓到文字。大人沒有 toddler、combat-b（只屬於小孩；幼兒段另外切到小孩量）。 */
+/** 每一段都量（不只是有光點人形的那幾段）：前景是固定在視窗角落的，每一段停下來時都不得壓到文字。大人沒有 toddler（只屬於小孩，另外切到小孩量）。 */
 const ALL_BEATS: { beat: BeatId; pose: string }[] = [
   { beat: 'opening', pose: 'land' },
   { beat: 'fist', pose: 'dingzhou' },

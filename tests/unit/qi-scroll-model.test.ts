@@ -225,7 +225,7 @@ describe('scrollState：內容缺口（RF4）', () => {
       { id: 'opening', top: 0, height: 1000 },
       { id: 'fist', top: 1000, height: -5 },
       { id: 'combat-a', top: 1000, height: Number.NaN },
-      { id: 'combat-b', top: 1000, height: 1000 },
+      { id: 'weapon-a', top: 1000, height: 1000 },
     ];
     const s = scrollState(odd, 1000, 1000);
     expect(s.index).toBe(3);

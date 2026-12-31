@@ -14,7 +14,7 @@ export const STEP_ORDER: readonly Category3[] = ['fist', 'combat', 'weapon'];
 /** 每個分類在捲動上佔幾個 beat（每個 beat 是引擎的一個姿勢）。 */
 export const BEATS_BY_CATEGORY: Record<Category3, readonly BeatId[]> = {
   fist: ['fist'],
-  combat: ['combat-a', 'combat-b'],
+  combat: ['combat-a'],
   weapon: ['weapon-a', 'weapon-b', 'weapon-c'],
 };
 
